@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FP-AIM: Floorplan-Aware Alignment and Implicit Mapping for Sparse-Ranging Micro-Quadrotors. IEEE Robotics and Automation Letters (RA-L). Project page.">
+  <title>FP-AIM: Floorplan-Aware Alignment and Implicit Mapping for Sparse-Ranging Micro-Quadrotors</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M14 14h72v72H14zM14 52h34M62 52h24M48 14v22' fill='none' stroke='%23232b34' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <style>
+/* Self-hosted Inter (SIL Open Font License); consistent across platforms. */
+@font-face{font-family:Inter;src:url("assets/fonts/Inter-Regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url("assets/fonts/Inter-Bold.woff") format("woff");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url("assets/fonts/Inter-Italic.woff") format("woff");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url("assets/fonts/Inter-BoldItalic.woff") format("woff");font-style:italic;font-weight:700;font-display:swap}
+
+    :root{
+      --ink:#24272b;
+      --body:#444b53;
+      --muted:#737b85;
+      --line:#e7e9ec;
+      --soft:#f7f8fa;
+      --panel:#ffffff;
+      --accent:#3f6fb6;
+      --accent-2:#7456a7;
+      --accent-3:#3d8b74;
+      --accent-4:#bf6d38;
+      --dark:#26292d;
+      --max:1120px;
+      --text:820px;
+      --shadow:0 8px 28px rgba(26,31,38,.07);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      background:#fff;
+      color:var(--body);
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      font-size:17px;
+      line-height:1.62;
+    }
+    img,video,iframe,canvas{max-width:100%}
+    a{color:#2f67b1;text-decoration:none}
+    a:hover{text-decoration:underline}
+    strong{color:var(--ink)}
+    section[id]{scroll-margin-top:52px}
+
+    .container{width:min(var(--max),calc(100% - 40px));margin:0 auto}
+    .narrow{max-width:var(--text);margin:0 auto}
+    .section{padding:54px 0}
+    .divider{border:0;border-top:1px solid var(--line);margin:0}
+    h2.section-title{
+      margin:0 0 1rem;
+      color:var(--ink);
+      font-size:clamp(1.65rem,3vw,2.15rem);
+      line-height:1.2;
+      text-align:center;
+      letter-spacing:-.025em;
+    }
+    .section-lead{
+      max-width:790px;
+      margin:0 auto 2rem;
+      text-align:center;
+      color:#5a626c;
+    }
+    .section-title::after{
+      content:"";
+      display:block;
+      width:50px;height:3px;
+      margin:14px auto 0;
+      border-radius:2px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    }
+    h3.sub-title{text-align:center;color:var(--ink);margin:2.2rem 0 .8rem;font-size:1.12rem}
+
+    /* Sticky project navigation */
+    .subnav{
+      position:fixed;
+      left:0;right:0;top:0;
+      z-index:30;
+      background:rgba(255,255,255,.94);
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--line);
+      transform:translateY(-110%);
+      transition:transform .22s ease;
+    }
+    .subnav.visible{transform:translateY(0)}
+    .subnav-inner{
+      width:min(var(--max),calc(100% - 24px));
+      margin:0 auto;
+      display:flex;
+      gap:.15rem;
+      justify-content:center;
+      overflow-x:auto;
+      padding:.58rem 0;
+    }
+    .subnav a{
+      flex:none;
+      color:#535962;
+      font-size:.8rem;
+      font-weight:650;
+      padding:.34rem .7rem;
+      border-radius:7px;
+      white-space:nowrap;
+    }
+    .subnav a:hover{background:#f2f3f5;text-decoration:none}
+    .subnav a.active{background:#2d3035;color:#fff}
+    @media(max-width:820px){.subnav-inner{justify-content:flex-start}}
+
+    /* Hero */
+    .hero{padding:76px 0 26px;text-align:center}
+    .hero h1{
+      max-width:1060px;
+      margin:0 auto;
+      color:var(--ink);
+      font-size:clamp(2rem,4.7vw,3.1rem);
+      line-height:1.16;
+      letter-spacing:-.038em;
+      font-weight:720;
+      text-wrap:balance;
+    }
+    .venue{margin:1.5rem 0 .15rem;color:var(--ink);font-size:1.14rem;font-weight:650}
+    .authors{margin:.1rem 0;color:#555d66;font-size:1.02rem}
+    .affil{margin:.35rem 0 0;color:#626a74;font-size:.92rem}
+    .affil-note{margin:.2rem 0 0;color:var(--muted);font-size:.8rem}
+    .authors sup,.affil sup,.affil-note sup{font-size:.68em}
+    .review-badge{
+      display:inline-block;
+      margin-top:.7rem;
+      padding:.28rem .85rem;
+      border-radius:999px;
+      background:#f3f4f6;
+      border:1px solid #e6e8eb;
+      color:#686f78;
+      font-size:.82rem;
+    }
+    .buttons{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin-top:1.65rem}
+    .btn{
+      display:inline-flex;align-items:center;gap:.48rem;
+      background:#2c3035;color:#fff;
+      border-radius:999px;
+      padding:.66rem 1.15rem;
+      font-size:.88rem;
+      font-weight:650;
+      line-height:1;
+      transition:transform .15s ease,background .15s ease;
+    }
+    .btn:hover{background:#42474e;text-decoration:none;transform:translateY(-1px)}
+    .btn svg{width:16px;height:16px;fill:currentColor}
+
+    /* Top result cards */
+    .stat-wrap{padding:28px 0 54px}
+    .stat-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:1rem;
+    }
+    .stat-card{
+      --card-accent:var(--accent);
+      position:relative;
+      border:1px solid var(--line);
+      border-radius:13px;
+      background:#fff;
+      min-height:176px;
+      padding:1.3rem 1.15rem 1.1rem;
+      text-align:center;
+      box-shadow:0 1px 3px rgba(0,0,0,.025);
+      overflow:hidden;
+      cursor:pointer;
+      opacity:0;
+      transform:translateY(15px);
+      transition:opacity .45s ease,transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+    }
+    .stat-card.show{opacity:1;transform:translateY(0)}
+    .stat-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--card-accent)}
+    .stat-card:hover,.stat-card.selected{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--card-accent) 45%,#ddd)}
+    .stat-number{display:block;margin-top:.12rem;color:var(--ink);font-weight:760;font-size:1.55rem;line-height:1.17;letter-spacing:-.025em}
+    .stat-label{display:block;margin-top:.55rem;color:#626a74;font-size:.84rem;line-height:1.45}
+    .stat-hint{display:block;margin-top:.65rem;color:var(--card-accent);font-size:.7rem;font-weight:700}
+    .stat-detail{
+      max-height:0;
+      overflow:hidden;
+      opacity:0;
+      max-width:760px;
+      margin:0 auto;
+      transition:max-height .3s ease,opacity .25s ease,margin .25s ease;
+    }
+    .stat-detail.open{max-height:420px;opacity:1;margin-top:1.2rem}
+    .stat-detail-inner{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem;text-align:left;font-size:.92rem}
+    .stat-detail-inner p{margin:.35rem 0}
+
+    /* Media */
+    figure{margin:0}
+    .media-card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 3px 16px rgba(20,25,32,.045)}
+    .media-card img{display:block;width:100%;height:auto;background:#fff}
+    .caption{margin:.85rem auto 0;max-width:920px;color:var(--muted);font-size:.86rem;line-height:1.48;text-align:center}
+    .caption strong{font-weight:700}
+    .teaser{padding:0 0 60px}
+
+    /* Abstract */
+    .abstract-text p{margin:.2rem 0 1rem;text-align:justify}
+    .keywords{font-size:.9rem;color:var(--muted);text-align:center;margin-top:1.4rem}
+    .mini-note{font-size:.82rem;color:var(--muted);margin-top:.7rem;line-height:1.5}
+
+    /* Contributions */
+    .card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+    .info-card{
+      --card-accent:var(--accent);
+      position:relative;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:1.35rem 1.25rem;
+      min-height:210px;
+      overflow:hidden;
+      opacity:0;transform:translateY(14px);
+      transition:opacity .45s ease,transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+    }
+    .info-card.show{opacity:1;transform:none}
+    .info-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--card-accent)}
+    .info-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#dce0e6}
+    .info-index{font-size:1.3rem;font-weight:800;color:var(--card-accent);line-height:1;margin-bottom:.75rem}
+    .info-card h3{font-size:1.03rem;line-height:1.3;margin:0 0 .55rem;color:var(--ink)}
+    .info-card p{font-size:.9rem;line-height:1.52;margin:0;color:#5f6670}
+
+    /* Method */
+    .flow{
+      display:flex;align-items:stretch;justify-content:center;gap:.4rem;
+      margin:1.65rem 0 1rem;
+    }
+    .flow-node{
+      flex:1;
+      min-width:0;
+      border:1px solid #dfe2e6;
+      border-radius:10px;
+      background:#fff;
+      padding:.9rem .6rem;
+      text-align:center;
+      cursor:pointer;
+      transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease;
+    }
+    .flow-node:hover{transform:translateY(-2px);border-color:#aeb5bd}
+    .flow-node.active{background:#2c3035;border-color:#2c3035;color:#fff}
+    .flow-node .n{font-size:.68rem;font-weight:800;opacity:.68;letter-spacing:.02em}
+    .flow-node .label{font-size:.84rem;font-weight:700;line-height:1.3;margin-top:.28rem}
+    .flow-arrow{align-self:center;color:#bbc0c7;font-size:1.2rem}
+    .flow-detail{max-width:900px;margin:1rem auto 0;padding:1rem 1.2rem;background:#f7f8fa;border:1px solid var(--line);border-radius:10px}
+    .flow-detail h3{margin:0 0 .35rem;color:var(--ink);font-size:1rem}
+    .flow-detail p{margin:0;font-size:.9rem}
+    .method-figure{margin-top:1.7rem}
+    .method-note{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.25rem
+    }
+    .method-note div{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:1rem}
+    .method-note b{display:block;color:var(--ink);font-size:.86rem;margin-bottom:.28rem}
+    .method-note span{display:block;color:#666e77;font-size:.82rem;line-height:1.48}
+
+    /* Interactive explorer */
+    .explorer{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);padding:1.1rem}
+    .ex-bar{display:flex;flex-wrap:wrap;gap:.7rem 1.8rem;align-items:center;margin-bottom:.9rem}
+    .ex-group{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .ex-group[hidden]{display:none}
+    .ex-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+    .chips{display:flex;gap:.35rem;flex-wrap:wrap}
+    .chip{
+      border:1px solid #dfe2e6;background:#fff;border-radius:999px;
+      padding:.38rem .85rem;font:inherit;font-size:.8rem;font-weight:650;line-height:1.2;color:#535962;cursor:pointer;
+      transition:background .15s ease,color .15s ease,border-color .15s ease;
+    }
+    .chip:hover{border-color:#aeb5bd}
+    .chip[aria-checked="true"]{background:#2c3035;border-color:#2c3035;color:#fff}
+    .ex-placeholder{
+      margin:0 0 .9rem;padding:.55rem .85rem;border-radius:9px;
+      background:#fdf6ec;border:1px solid #f1dfc4;color:#7a5524;font-size:.82rem;line-height:1.45;
+    }
+    .ex-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:.9rem}
+    .explorer.single .ex-slices{grid-template-rows:1fr}
+    .ex-view{
+      position:relative;min-height:450px;overflow:hidden;
+      border:1px solid var(--line);border-radius:12px;
+      background:linear-gradient(#fcfcfd,#f2f4f7);
+    }
+    #ex-canvas{position:absolute;inset:0}
+    #ex-canvas canvas{display:block;width:100%;height:100%;max-width:none;cursor:grab;touch-action:none}
+    #ex-canvas canvas:active{cursor:grabbing}
+    #ex-canvas.no-webgl{display:grid;place-items:center;padding:2rem;text-align:center;color:var(--muted);font-size:.88rem}
+    .ex-tag{
+      position:absolute;left:.7rem;top:.65rem;pointer-events:none;
+      background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:7px;
+      padding:.22rem .6rem;font-size:.76rem;font-weight:700;color:var(--ink);
+    }
+    .ex-tools{position:absolute;right:.6rem;top:.6rem;display:flex;gap:.35rem}
+    .ex-tool{
+      border:1px solid #dfe2e6;background:rgba(255,255,255,.92);border-radius:7px;
+      padding:.26rem .6rem;font:inherit;font-size:.74rem;font-weight:650;color:#535962;cursor:pointer;
+    }
+    .ex-tool:hover{border-color:#aeb5bd}
+    .ex-tool[aria-pressed="true"]{background:#2c3035;border-color:#2c3035;color:#fff}
+    .ex-status{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+      background:rgba(38,41,45,.86);color:#fff;border-radius:8px;padding:.4rem .85rem;font-size:.8rem;
+    }
+    .ex-status[hidden]{display:none}
+    .ex-hint{position:absolute;left:50%;bottom:.5rem;transform:translateX(-50%);margin:0;padding:.12rem .6rem;border-radius:999px;background:rgba(255,255,255,.82);white-space:nowrap;font-size:.72rem;color:var(--muted);pointer-events:none}
+    .ex-slices{display:grid;grid-template-rows:1fr 1fr;gap:.9rem;min-width:0}
+    .ex-slice{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;min-width:0}
+    .ex-slice[hidden]{display:none}
+    .ex-slice figcaption{
+      display:flex;align-items:center;gap:.6rem;
+      padding:.42rem .7rem;border-bottom:1px solid var(--line);
+      font-size:.8rem;font-weight:700;color:var(--ink);min-height:2.35rem;
+    }
+    .ex-slice figcaption .kind{font-weight:600;color:var(--muted);white-space:nowrap}
+    .ex-slice select{
+      font:inherit;font-size:.78rem;font-weight:700;color:var(--ink);
+      border:1px solid #dfe2e6;border-radius:6px;background:#fff;padding:.12rem .3rem;max-width:11rem;
+    }
+    .ex-read{margin-left:auto;font-weight:650;color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ex-read b{color:var(--ink);font-weight:700;margin-right:.5rem}
+    .ex-slice-box{position:relative;flex:1;min-height:180px;background:var(--soft)}
+    .ex-slice-box canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;cursor:crosshair}
+    .ex-controls{
+      display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;
+      margin-top:.9rem;padding:.75rem .9rem;
+      background:var(--soft);border:1px solid var(--line);border-radius:10px;
+    }
+    .seg{display:inline-flex;border:1px solid #dfe2e6;border-radius:8px;overflow:hidden;background:#fff}
+    .seg button{border:0;background:none;padding:.4rem .85rem;font:inherit;font-size:.8rem;font-weight:700;color:#535962;cursor:pointer}
+    .seg button + button{border-left:1px solid #dfe2e6}
+    .seg button[aria-checked="true"]{background:#2c3035;color:#fff}
+    .ex-slider{flex:1 1 280px;display:flex;align-items:center;gap:.6rem;font-size:.76rem;color:var(--muted);font-weight:650}
+    .ex-slider input{flex:1;min-width:0;accent-color:#2c3035;cursor:pointer}
+    .ex-pos{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:.86rem;min-width:6.6em}
+    .ex-check{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:#535962;cursor:pointer}
+    .ex-check input{accent-color:#2c3035}
+    .ex-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;margin-top:.8rem;font-size:.76rem;color:var(--muted)}
+    .ex-cbar{position:relative;flex:1 1 260px;max-width:420px;padding-bottom:1.05rem}
+    .ex-cbar canvas{display:block;width:100%;height:12px;border-radius:3px}
+    .ex-cbar span{position:absolute;bottom:0;font-variant-numeric:tabular-nums}
+    #ex-cmin{left:0}#ex-cmax{right:0}#ex-czero{transform:translateX(-50%)}
+    .ex-key{display:inline-flex;align-items:center;gap:.4rem}
+    .ex-key i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid #d4d8dd}
+    :is(.chip,.seg button,.ex-tool,.ex-slider input,.ex-check input,.ex-slice select,.flow-node,.stat-card,.btn,.copy-btn):focus-visible{outline:3px solid #9bb8e8;outline-offset:2px}
+
+    /* Results */
+    .protocol-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin:0 0 1.4rem}
+    .protocol-item{background:#f8f9fb;border:1px solid var(--line);border-radius:9px;padding:.8rem;text-align:center}
+    .protocol-item strong{display:block;font-size:1rem}
+    .protocol-item span{font-size:.75rem;color:var(--muted);line-height:1.35;display:block;margin-top:.15rem}
+    .chart-wrap{border:1px solid var(--line);border-radius:12px;background:#fff;padding:1rem 1rem .6rem;box-shadow:0 2px 10px rgba(20,25,32,.035)}
+    .chart-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.5rem}
+    .chart-title{font-size:.86rem;font-weight:700;color:var(--ink)}
+    #map-chart{width:100%;height:330px;display:block}
+    .legend{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;font-size:.76rem;color:#5d6570;margin:.4rem 0 .5rem}
+    .legend span{display:inline-flex;align-items:center;gap:.35rem}
+    .swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+    .outcome{display:grid;grid-template-columns:5.2rem 1fr;gap:.55rem .8rem;align-items:center;padding:.4rem .2rem}
+    .outcome-name{font-size:.84rem;font-weight:700;color:var(--ink);text-align:right}
+    .outcome-bar{display:flex;gap:2px;height:30px;border-radius:6px;overflow:hidden}
+    .outcome-bar span{display:flex;align-items:center;justify-content:center;min-width:0;color:#fff;font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+    .seg-ok{background:#3d8b74}.seg-false{background:#bf6d38}.seg-none{background:#8b929b}
+    .table-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:1rem}
+    table{border-collapse:collapse;width:100%;font-size:.82rem;min-width:690px}
+    th,td{padding:.62rem .7rem;border-bottom:1px solid #eceef0;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th{background:#2c3035;color:#fff;font-weight:650}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbfc}
+    td.ours{background:#eff6f2;color:#225d4d}
+    td.best{font-weight:760}
+    td.second{text-decoration:underline;text-underline-offset:3px}
+    tr.avg td{border-top:2px solid #dfe2e6}
+    tr.sep td{border-top:2px solid #dfe2e6}
+    tr.avg td:first-child{font-weight:700;color:var(--ink)}
+    .pm{color:var(--muted);font-size:.9em;font-weight:400}
+    .table-note{font-size:.78rem;color:var(--muted);margin:.6rem .1rem 0}
+
+    /* Ablations */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:start}
+    .two-col>*{min-width:0}
+    .callout{
+      border:1px solid var(--line);border-radius:12px;background:#fff;padding:1.15rem 1.2rem;
+      box-shadow:0 2px 10px rgba(20,25,32,.025)
+    }
+    .callout h3{margin:.05rem 0 .45rem;color:var(--ink);font-size:1.03rem}
+    .callout p{margin:.35rem 0;font-size:.88rem}
+    .compact-table table{min-width:0;font-size:.79rem}
+    .compact-table th,.compact-table td{padding:.52rem .55rem}
+    .runtime-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem}
+    .runtime-item{border:1px solid var(--line);border-radius:9px;padding:.9rem;text-align:center;background:#fafbfc}
+    .runtime-item strong{display:block;font-size:1.05rem}
+    .runtime-item span{display:block;color:var(--muted);font-size:.75rem;line-height:1.35;margin-top:.15rem}
+
+    /* Compact layout */
+    .stat-wrap{padding:22px 0 44px}
+    .stat-card{min-height:0;cursor:default;padding:1.15rem 1rem 1.05rem}
+    .section-title.gap{margin-bottom:2rem}
+    .after-fig{margin:1.5rem auto 0}
+    .chart-wrap + figure,figure + .chart-wrap,.chart-wrap + .fig-narrow{margin-top:1.8rem}
+    .narrow-table{max-width:780px;margin-left:auto;margin-right:auto}
+
+    /* Collapsed details */
+    details.more{margin-top:1rem;text-align:center}
+    details.more.left{text-align:left}
+    details.more>*:not(summary){text-align:left}
+    details.more>summary{
+      display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;list-style:none;
+      border:1px solid #dfe2e6;border-radius:999px;background:#fff;
+      padding:.4rem .95rem;font-size:.8rem;font-weight:650;line-height:1.2;color:#535962;
+    }
+    details.more>summary::-webkit-details-marker{display:none}
+    details.more>summary::before{content:"+";font-weight:800;font-size:.95rem;line-height:1}
+    details.more[open]>summary::before{content:"\2212"}
+    details.more>summary:hover{border-color:#aeb5bd}
+    details.more>summary:focus-visible{outline:3px solid #9bb8e8;outline-offset:2px}
+    details.more .opened,details.more[open] .closed{display:none}
+    details.more[open] .opened{display:inline}
+    details.more>.sub-title:first-of-type{margin-top:1.6rem}
+    .rw-list{margin:0 0 1.1rem;padding-left:1.15rem;font-size:.95rem}
+    .rw-list li{margin:.4rem 0}
+
+    /* Drift study */
+    .card-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card-grid.three .info-card{min-height:0}
+    .fig-narrow{max-width:800px;margin:2rem auto 0}
+    .fig-mid{max-width:940px;margin:2rem auto 0}
+    #drift-chart{width:100%;height:320px;display:block}
+    .rw-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:1.6rem;align-items:start}
+    .rw-grid>*{min-width:0}
+    .rw-text p{margin:.1rem 0 .9rem;font-size:.95rem}
+    td.yes{color:#225d4d;font-weight:700}
+
+    /* Video */
+    .video-frame{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:var(--shadow)}
+    .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+    /* Code / BibTeX */
+    .code-note{max-width:760px;margin:0 auto;text-align:center}
+    pre{
+      max-width:820px;margin:0 auto;
+      background:#1f2226;color:#d8dce2;
+      border-radius:10px;padding:1.2rem 1.35rem;
+      overflow:auto;font-size:.8rem;line-height:1.55;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    .bib-wrap{position:relative;max-width:820px;margin:0 auto}
+    .copy-btn{position:absolute;right:.7rem;top:.7rem;border:0;border-radius:6px;background:#3a3e44;color:#fff;padding:.36rem .65rem;font-size:.7rem;cursor:pointer}
+    .copy-btn:hover{background:#50565e}
+
+    footer{padding:42px 20px 60px;text-align:center;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem}
+    footer p{margin:.25rem 0}
+
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+    .reveal.show{opacity:1;transform:none}
+
+    @media(max-width:900px){
+      .stat-grid{grid-template-columns:1fr 1fr}
+      .two-col,.rw-grid{grid-template-columns:1fr}
+      .card-grid{grid-template-columns:1fr 1fr}
+      .card-grid.three{grid-template-columns:1fr}
+      .method-note{grid-template-columns:1fr}
+      .runtime-grid,.protocol-strip{grid-template-columns:1fr 1fr}
+      .flow{flex-wrap:wrap}
+      .flow-node{flex:1 1 28%}
+      .flow-arrow{display:none}
+      .ex-grid{grid-template-columns:1fr}
+      .ex-view{min-height:380px}
+      .ex-slices{grid-template-rows:none;grid-template-columns:1fr 1fr}
+      .explorer.single .ex-slices{grid-template-columns:1fr}
+    }
+    @media(max-width:640px){
+      body{font-size:16px}
+      .hero{padding-top:56px}
+      .section{padding:48px 0}
+      .container{width:min(var(--max),calc(100% - 26px))}
+      .stat-grid,.card-grid{grid-template-columns:1fr}
+      .info-card{min-height:0}
+      .flow-node{flex:1 1 45%}
+      .runtime-grid,.protocol-strip{grid-template-columns:1fr}
+      .hero h1{font-size:2rem}
+      .explorer{padding:.7rem}
+      .ex-view{min-height:320px}
+      .ex-slices{grid-template-columns:1fr}
+      .ex-hint{display:none}
+      .ex-tag{top:auto;bottom:.6rem}
+      .outcome-bar .sm{font-size:0}
+      .outcome{grid-template-columns:1fr;gap:.2rem}
+      .outcome-name{text-align:left}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{transition:none!important;animation:none!important}
+      .reveal,.stat-card,.info-card{opacity:1;transform:none}
+    }
+  
+/* Revision layout: editorial, restrained research project page */
+:root{--ink:#182632;--body:#394a57;--muted:#667583;--line:#dfe5e9;--soft:#f5f7f9;--accent:#325b84;--accent-2:#5b7894;--max:960px;--text:840px}
+body{font-size:16px;line-height:1.65}
+.container{width:min(var(--max),calc(100% - 48px))}
+.hero{padding:36px 0 18px}
+.hero h1{font-size:clamp(1.95rem,3.5vw,2.25rem);max-width:980px;line-height:1.15;letter-spacing:-.035em;text-wrap:normal}
+.venue{font-size:1.05rem;margin:1.25rem 0 .1rem;color:#325b84}
+.authors{font-size:1rem;color:#2e3d4a}.affil{font-size:.9rem}.affil-note{font-size:.82rem}
+.review-badge{background:#edf3f9;color:#365a7c;border:1px solid #d9e5f0;margin-top:.6rem}
+.buttons{margin-top:1.25rem;gap:.55rem}.btn{border-radius:7px;background:#253d50;padding:.76rem 1.05rem;font-size:.88rem}
+.btn:hover{background:#375b79}
+.hero-summary{max-width:900px;text-align:left;margin:1.4rem auto 0;padding:1rem 1.25rem;background:#f4f7fa;border:1px solid #dce5ed;border-radius:10px}
+.hero-summary p{margin:.2rem 0 .65rem;display:grid;grid-template-columns:109px 1fr;gap:10px;font-size:1.03rem;line-height:1.5}
+.hero-summary .key-insight{margin:0;padding-top:.65rem;border-top:1px solid #dce5ed;color:#4b6072;font-size:.96rem}
+.hero-summary strong{color:#224c70;font-weight:750}
+.overview{padding-bottom:36px}
+.overview-frame{border:1px solid #dfe5e9;border-radius:12px;overflow:hidden;background:#fff;padding:1.2rem 1.45rem 1rem}
+.overview-heading{text-align:center;margin-bottom:.85rem}
+.eyebrow{font-size:.76rem;text-transform:uppercase;font-weight:750;letter-spacing:.075em;color:#57728e;display:block}
+.overview-heading h2{font-size:clamp(1.3rem,2.5vw,1.85rem);letter-spacing:-.026em;line-height:1.25;color:var(--ink);margin:.28rem 0 .2rem}
+.hero-flow{display:grid;grid-template-columns:1fr 26px .88fr 26px 1.12fr;align-items:center;gap:.7rem}
+.hero-visual{border:1px solid #dfe5e9;overflow:hidden;border-radius:8px;background:#fff;min-width:0;align-self:stretch}
+.hero-media{height:clamp(140px,16vw,215px);display:grid;place-items:center;background:#f7f8fa;overflow:hidden}
+.hero-media img{display:block;width:100%;height:100%;object-fit:contain}
+.hero-media.floorplan{background:#f5f8fb;padding:12px}
+.hero-media.floorplan img{max-width:220px;max-height:150px;mix-blend-mode:multiply}
+.hero-visual figcaption{padding:.7rem .82rem .8rem;line-height:1.25;text-align:left}
+.visual-tag{display:block;text-transform:uppercase;font-size:.73rem;font-weight:700;letter-spacing:.04em;color:#59738d;margin-bottom:.4rem}
+.hero-visual b{display:block;color:var(--ink);font-size:1rem}.hero-visual small{display:block;font-size:.84rem;margin-top:.35rem;color:#677787}
+.result-visual{border:2px solid #446b90}.result-visual .visual-tag{color:#27577f}.flow-divider{text-align:center;color:#688298;font-size:1.65rem;font-weight:600}
+.overview-note{margin:.9rem 0 0;text-align:center;font-size:.83rem;color:#647382}
+.quick-stats{margin:1.1rem 0 0;gap:.75rem}
+.quick-stats .stat-card{border:0;border-radius:0;box-shadow:none;opacity:1;transform:none;padding:.7rem .7rem .45rem;border-right:1px solid var(--line)}
+.quick-stats .stat-card:last-child{border-right:0}.quick-stats .stat-card::before{display:none}.quick-stats .stat-card:hover{transform:none;box-shadow:none}
+.quick-stats .stat-number{font-size:1.6rem;color:#2f5a80}.quick-stats .stat-label{font-size:.84rem;line-height:1.42;color:#4f6170}
+.section{padding:56px 0}.section-title::after{background:#5a7c9b;width:42px;height:3px}.section-lead{max-width:870px;line-height:1.56}
+.abstract-text p{text-align:left;line-height:1.71}
+.tint-section{background:#f6f8fa}
+.motivation-strip{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:1.3rem;align-items:center;background:white;border:1px solid var(--line);border-radius:10px;padding:1.1rem;margin-bottom:1.2rem}
+.motivation-strip img{width:100%;display:block;border-radius:5px}.motivation-strip h3{font-size:1.1rem;line-height:1.22;margin:.35rem 0 .5rem;color:var(--ink)}.motivation-strip p{margin:0;font-size:.92rem;line-height:1.5}
+.challenge-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.challenge{display:grid;grid-template-columns:.72fr 1fr;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:10px;min-height:225px}
+.challenge-image{background:#eef2f5;display:grid;place-items:center;min-height:210px;overflow:hidden}.challenge-image img{width:100%;height:100%;object-fit:contain}.challenge-image.align-img img{max-height:240px;width:auto;max-width:100%}
+.challenge-copy{padding:1.1rem}.challenge-copy h3{color:var(--ink);font-size:1.14rem;line-height:1.3;margin:.5rem 0}.challenge-copy p{font-size:.92rem;line-height:1.5;margin:0}
+.stages-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem}
+.stage-card{border:1px solid #d9e4ee;border-top:4px solid #4d759a;border-radius:8px;background:#f5f8fb;padding:1.25rem}
+.stage-card.stage-two{border-top-color:#77678d;background:#f8f6fa;border-color:#e3ddec;border-top-color:#77678d}
+.stage-card h3{margin:.35rem 0 .5rem;color:var(--ink);font-size:1.26rem;line-height:1.3}.stage-card p{margin:0 0 .8rem;font-size:.95rem;line-height:1.5}.stage-out{display:block;border-top:1px solid #d9e4ee;padding-top:.7rem;font-size:.88rem}
+.principle-grid{margin-top:1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem}.principle-grid article{display:grid;grid-template-columns:.85fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-items:stretch}
+.principle-grid img{width:100%;height:100%;max-height:185px;object-fit:contain;background:#f5f7f9}.principle-grid article>div{padding:1rem}.principle-grid h3{margin:.3rem 0 .4rem;font-size:1.12rem;color:var(--ink)}.principle-grid p{font-size:.9rem;line-height:1.5;margin:0}
+.explorer-guide{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;background:#edf3f8;border:1px solid #dbe5ee;border-radius:9px;font-size:.9rem;margin-bottom:.9rem}
+.guide-actions{display:flex;flex-wrap:wrap;gap:.45rem;flex-shrink:0}.guide-actions .chip{border-color:#c9d9e7;color:#2c5d87;background:#fff;white-space:nowrap;font-size:.82rem}.guide-actions .chip:hover{background:#e2edf7}
+.evidence-panel{margin:1.5rem 0 0;display:grid;grid-template-columns:.85fr 1.15fr;gap:1.5rem;border:1px solid #dce5ed;background:#f5f8fb;border-radius:10px;padding:1.25rem}
+.evidence-panel h3{margin:.35rem 0 .55rem;line-height:1.25;color:var(--ink);font-size:1.35rem}.evidence-panel p{font-size:.93rem;line-height:1.48;margin:.4rem 0}
+.evidence-panel .mini-note{font-size:.84rem}.evidence-bars{background:#fff;border:1px solid var(--line);padding:1rem;border-radius:8px}
+.evidence-bars>strong{font-size:.93rem;display:block;margin-bottom:.6rem}.ev-row{display:grid;grid-template-columns:8.5rem 1fr 3rem;align-items:center;gap:.6rem;margin:.65rem 0;font-size:.83rem}.ev-row b{text-align:right;white-space:nowrap}.ev-track{height:16px;background:#e9edf0;border-radius:3px;overflow:hidden}.ev-track i{display:block;height:100%;background:#9aaabd;border-radius:3px}.ours-ev .ev-track i{background:#35658f}.ours-ev {color:#2c5c86;font-weight:700}.evidence-bars small{display:block;text-align:right;color:var(--muted)}
+.result-video{max-width:920px;margin:auto}.result-video video{display:block;width:100%;background:#10151b;border-radius:9px}
+#ex-canvas.no-webgl{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#ex-canvas.no-webgl img{width:100%;height:calc(100% - 54px);object-fit:contain;display:block}
+#ex-canvas.no-webgl .static-note{margin:0 .8rem .6rem;max-width:95%;font-size:.74rem;color:#526678;text-align:center;line-height:1.35}
+.ex-tools button:disabled{opacity:.4;cursor:not-allowed}
+.media-card img{cursor:zoom-in}.media-card:hover{box-shadow:0 5px 20px #18263214}.media-card{border-radius:8px}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(14,21,29,.93);border:0;margin:0;width:100vw;max-width:100vw;height:100vh;max-height:100vh;padding:20px;overflow:auto;display:none}
+.lightbox[open]{display:flex;align-items:center;justify-content:center}.lightbox img{display:block;width:auto;height:auto;max-width:95vw;max-height:90vh;object-fit:contain;background:#fff;border-radius:5px}.lightbox button{position:fixed;right:18px;top:18px;padding:.7rem 1rem;color:white;background:#34485a;border:1px solid #657789;border-radius:6px;cursor:pointer;font:inherit}
+td.ours{background:transparent;color:inherit} .outcome-bar .seg-ok{background:#426b8d}.legend .swatch{border-radius:2px}
+.reveal,.stat-card,.info-card{opacity:1;transform:none}
+footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
+.subnav a{font-size:.83rem}
+@media (max-width:900px){.hero-flow{gap:.35rem}.hero-visual b{font-size:.92rem}.hero-visual small{font-size:.8rem}.explorer-guide{flex-direction:column;align-items:flex-start}.guide-actions{flex-shrink:1}.challenge{grid-template-columns:1fr}.challenge-image{height:180px;min-height:180px}.challenge-image.align-img img{max-height:180px}.motivation-strip{grid-template-columns:1fr 1fr}.motivation-strip>div:first-child{grid-row:span 2}.principle-grid article{grid-template-columns:1fr}.principle-grid img{height:170px}.evidence-panel{grid-template-columns:1fr}}
+@media (max-width:650px){.container{width:calc(100% - 30px)}.hero{padding:29px 0 18px}.hero h1{font-size:1.85rem}.hero h1 br{display:none}.hero-summary{padding:.9rem; margin-top:1.25rem}.hero-summary p{display:block;font-size:1rem}.hero-summary strong{display:block;margin-bottom:.3rem}.hero-summary .key-insight{font-size:.95rem}.hero-flow{grid-template-columns:1fr;gap:.6rem}.flow-divider{line-height:1.1;font-size:1.2rem}.hero-visual{display:grid;grid-template-columns:.95fr 1.05fr;align-items:center}.hero-media{height:140px}.hero-media.floorplan{padding:10px}.hero-media.floorplan img{max-width:140px;max-height:120px}.hero-flow .flow-divider:nth-of-type(2){transform:rotate(90deg)}.hero-visual figcaption{padding:.65rem}.overview-frame{padding:.95rem}.quick-stats{grid-template-columns:1fr 1fr;gap:.45rem}.quick-stats .stat-card{border-right:0;border-bottom:1px solid var(--line)}.quick-stats .stat-card:nth-last-child(-n+2){border-bottom:0}.quick-stats .stat-number{font-size:1.4rem}.quick-stats .stat-label{font-size:.8rem}.section{padding:38px 0}.section-title{font-size:1.75rem!important}.section-lead{margin-bottom:1.25rem}.motivation-strip{grid-template-columns:1fr;padding:1rem;gap:1rem}.motivation-strip>div:first-child{grid-row:auto;max-width:280px;margin:auto}.challenge-grid,.stages-grid,.principle-grid{grid-template-columns:1fr}.challenge{grid-template-columns:.85fr 1fr;min-height:0}.challenge-copy{padding:.85rem}.challenge-image{height:100%;min-height:175px}.challenge-copy h3{font-size:1.04rem}.challenge-copy p{font-size:.88rem}.principle-grid article{grid-template-columns:.85fr 1fr}.principle-grid img{height:100%}.principle-grid article>div{padding:.8rem}.principle-grid h3{font-size:1rem}.ev-row{grid-template-columns:6.9rem 1fr 2.65rem;gap:.35rem;font-size:.78rem}.evidence-panel{padding:.9rem}.evidence-bars{padding:.8rem}.ex-hint{white-space:normal;text-align:center;max-width:95%;font-size:.72rem}.guide-actions button{white-space:normal!important}.outcome{grid-template-columns:4.4rem 1fr}.outcome-bar span{font-size:.67rem}.outcome-bar .sm{font-size:.57rem}.chart-wrap{padding:.8rem .45rem .5rem}.chart-head{padding:0 .45rem}.ex-view{min-height:330px}.ex-slice-box{min-height:150px}.ex-tools{gap:.2rem}.ex-tag{font-size:.68rem}.ex-tool{font-size:.68rem}.bib-wrap pre{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+
+/* V2: illustration-first teaser, with an interpretable simulation metric. */
+.teaser-v2 .overview-heading{margin-bottom:1rem}
+.teaser-lead{margin:.45rem auto 0;font-size:.97rem;line-height:1.45;color:#526474;max-width:850px}
+.input-strip{max-width:720px;margin:0 auto 1.25rem;display:grid;grid-template-columns:1fr 25px 1fr;align-items:center;gap:.65rem}
+.input-strip figure{display:flex;gap:.65rem;align-items:center;padding:.55rem .65rem;background:#f4f7fa;border:1px solid #dce5ed;border-radius:8px;min-width:0;min-height:100px}
+.input-strip figure>img,.input-floor{width:105px;height:72px;flex:none;border-radius:5px;object-fit:cover}
+.input-floor{background:#eef3f8;display:grid;place-items:center;padding:5px}.input-floor img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.input-strip figcaption{font-size:.86rem;line-height:1.32;text-align:left;color:#566978}.input-strip figcaption b{display:block;color:#213d55;font-size:.97rem;margin-bottom:.32rem}.input-strip figcaption span{display:block}
+.input-plus{font-size:1.5rem;text-align:center;color:#71899f;font-weight:500}
+.teaser-label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.65rem;border-bottom:1px solid var(--line);margin-bottom:.9rem}
+.teaser-label span:first-child{font-size:1.04rem;font-weight:730;color:#213749;letter-spacing:-.01em}.teaser-label span:last-child{font-size:.82rem;color:#697a89}
+.teaser-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.compare-panel{border:1px solid #dde5eb;border-radius:8px;overflow:hidden;background:white;min-width:0;display:flex;flex-direction:column}
+.compare-panel .compare-header{padding:.65rem .8rem;text-align:left;background:#f5f7f9;border-bottom:1px solid #e0e6eb}
+.compare-header span{font-size:.74rem;font-weight:700;color:#677887;letter-spacing:.01em;display:block;margin-bottom:.13rem}
+.compare-header b{display:block;font-size:1.06rem;color:#223746;line-height:1.3}
+.compare-panel img{width:100%;height:clamp(150px,17vw,220px);object-fit:contain;display:block;background:#fff}
+.compare-panel figcaption{padding:.65rem .8rem;font-size:.88rem;line-height:1.38;color:#4b5f70;border-top:1px solid #e6ebef;min-height:70px;display:flex;align-items:flex-start}
+.compare-ours{border:2px solid #41698d;box-shadow:0 2px 8px #395a8014}
+.compare-ours .compare-header{background:#eaf1f7;color:#254f73;border-bottom-color:#ccdce9}.compare-ours .compare-header b{color:#275982}
+.compare-ours figcaption{font-weight:650;color:#294d6c}
+.overview-note{margin:.85rem 0 0}
+.teaser-metric{margin:1rem 0 .4rem;display:grid;grid-template-columns:.85fr 1.15fr;gap:1.5rem;align-items:center;padding:1.25rem 1.4rem;border-radius:10px;border:1px solid #dce5ed;background:#f7f9fb}
+.metric-large{display:flex;align-items:center;gap:.85rem;margin:.35rem 0;line-height:1.1;color:#305d84}.metric-large strong{font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.055em;color:#2f5a80}.metric-large>span{font-size:1.07rem;font-weight:700;line-height:1.26}
+.metric-inset p,.metric-bars p{font-size:.86rem;line-height:1.43;color:#566a7a;margin:.5rem 0 0}
+.metric-bar-row{display:grid;grid-template-columns:6rem minmax(0,1fr) 5.5rem;align-items:center;gap:.6rem;font-size:.9rem;margin:.45rem 0}
+.metric-track{height:18px;background:#e6ebef;border-radius:3px;overflow:hidden}.metric-track i{display:block;height:100%;width:var(--value);background:#aab7c4;border-radius:3px}.metric-ours .metric-track i{background:#3c719e}.metric-ours{font-weight:700;color:#2c5578}.metric-bar-row b{text-align:right;white-space:nowrap}
+@media(max-width:900px){.compare-panel img{height:170px}.compare-panel figcaption{font-size:.85rem}.teaser-metric{grid-template-columns:1fr 1fr;gap:1rem;padding:1rem}.metric-bar-row{grid-template-columns:4.8rem 1fr 4.8rem;font-size:.83rem}}
+@media(max-width:650px){.teaser-lead{font-size:.9rem}.input-strip{grid-template-columns:1fr;gap:.38rem;margin-bottom:.9rem}.input-plus{font-size:1.05rem;line-height:1}.input-strip figure{min-height:0;padding:.45rem;gap:.55rem}.input-strip figure>img,.input-floor{width:90px;height:64px}.input-strip figcaption{font-size:.82rem}.input-strip figcaption b{font-size:.9rem}.teaser-label{align-items:start;flex-direction:column;gap:.2rem}.teaser-label span:first-child{font-size:.97rem}.teaser-compare{grid-template-columns:1fr;gap:.7rem}.compare-panel img{height:175px}.compare-panel figcaption{min-height:0}.teaser-metric{grid-template-columns:1fr;gap:.7rem;padding:.9rem}.metric-large strong{font-size:2.7rem}.metric-bar-row{grid-template-columns:4.7rem 1fr 4.7rem;font-size:.82rem}.overview-note{font-size:.79rem}}
+
+
+/* V3 — approved research palette; Stage 1/2 sampled from the latest Fig. 2 PDF. */
+:root{
+ --ink:#223548;--body:#223548;--muted:#536779;--line:#DCE4EA;--soft:#F6F8F9;
+ --accent:#244F93;--accent-2:#244F93;--accent-3:#205E54;--accent-4:#963B4A;--dark:#25323D;
+ --stage1:#2A84B5;--stage1-ink:#215F8B;--stage1-bg:#EDF8FE;--stage1-border:#B6DDED;
+ --stage2:#37A991;--stage2-ink:#205E54;--stage2-bg:#EAF9F4;--stage2-border:#B0E4D3;
+ --green-primary:#37A991;--green-secondary:#B0E4D3;--green-bg:#EAF9F4;--green-ink:#205E54;
+ --blue-primary:#488BFF;--blue-secondary:#80ADFF;--blue-bg:#F0F5FF;--blue-ink:#244F93;
+ --red-primary:#F87982;--red-secondary:#F7A2A7;--red-bg:#FFF3F4;--red-ink:#963B4A;
+}
+.hero h1{color:#25323D}
+.venue,.eyebrow,.visual-tag{color:var(--blue-ink)}
+.review-badge{background:var(--blue-bg);color:var(--blue-ink);border-color:#DCE4EA}
+.btn{background:#244F93}.btn:hover{background:#1E3F76}
+.hero-summary{background:var(--blue-bg);border-color:#d5e3fa}
+.hero-summary strong{color:var(--blue-ink)}
+.hero-summary .key-insight{border-top-color:#DCE4EA;color:#536779}
+.section-title::after{background:var(--blue-primary)}
+.subnav a.active{background:var(--blue-ink)}
+.tint-section{background:#F6F8F9}
+.stage-card{background:var(--stage1-bg);border:1px solid var(--stage1-border);border-top:4px solid var(--stage1);border-radius:8px}
+.stage-card .eyebrow{color:var(--stage1-ink)}
+.stage-card .stage-out{border-color:var(--stage1-border)}
+.stage-card.stage-two{background:var(--stage2-bg);border:1px solid var(--stage2-border);border-top:4px solid var(--stage2)}
+.stage-card.stage-two .eyebrow{color:var(--stage2-ink)}
+.stage-card.stage-two .stage-out{border-color:var(--stage2-border)}
+.challenge-copy .eyebrow{color:var(--red-ink)}
+.principle-grid article{border-color:var(--stage2-border);background:var(--stage2-bg)}
+.principle-grid .eyebrow{color:var(--stage2-ink)}
+.explorer-guide{background:var(--blue-bg);border-color:#DCE4EA}.guide-actions .chip{border-color:#CCDDFD;color:var(--blue-ink)}
+.chip[aria-checked="true"],.seg button[aria-checked="true"],.ex-tool[aria-pressed="true"]{background:var(--blue-ink);border-color:var(--blue-ink)}
+.compare-panel .compare-header{background:#EFF4F4}.compare-panel .compare-header b{color:#223548}
+.compare-ours{border-color:#205E54;box-shadow:none}
+.compare-ours .compare-header{background:var(--green-bg);border-color:#B0E4D3}.compare-ours .compare-header b,.compare-ours figcaption{color:var(--green-ink)}
+.teaser-metric{background:var(--green-bg);border-color:#B0E4D3}
+.metric-large,.metric-large strong,.metric-ours{color:var(--green-ink)}
+.metric-inset .eyebrow{color:var(--green-ink)}
+.metric-track{background:#E8EEED}.metric-track i{background:#AAB4BA}.metric-ours .metric-track i{background:var(--green-ink)}
+.evidence-panel{background:var(--green-bg);border-color:#B0E4D3}
+.evidence-panel .eyebrow,.ours-ev{color:var(--green-ink)}.ours-ev .ev-track i{background:var(--green-ink)}
+.outcome-bar .seg-ok{background:var(--stage1-ink)}.outcome-bar .seg-false{background:var(--red-ink)}.outcome-bar .seg-none{background:#667E8D}
+#overview-animation{scroll-margin-top:72px}
+.hero-demo{display:grid;grid-template-columns:minmax(230px,.34fr) minmax(0,1fr);gap:1.2rem;align-items:stretch;margin-top:.7rem}
+.demo-copy{min-width:0;padding:.1rem .15rem}
+.demo-inputs{display:grid;gap:.6rem;margin:.55rem 0 .8rem}
+.demo-input{display:flex;align-items:center;gap:.62rem;padding:.6rem;background:#F6F8F9;border:1px solid var(--line);border-radius:7px;min-width:0}
+.demo-input>img,.demo-input .input-floor{width:93px;height:66px;object-fit:cover;flex:none;border-radius:4px}
+.demo-input figcaption{min-width:0;font-size:.84rem;color:var(--muted);line-height:1.36}
+.demo-input figcaption b{display:block;font-size:.94rem;margin-bottom:.24rem;color:var(--ink)}
+.demo-input figcaption span{display:block}
+.demo-watch{border-left:3px solid var(--blue-primary);padding:.68rem .75rem;background:var(--blue-bg);border-radius:0 6px 6px 0}
+.demo-watch strong{font-size:.95rem;color:var(--blue-ink)}
+.demo-watch p{margin:.32rem 0 0;font-size:.88rem;line-height:1.48}
+.demo-video{min-width:0;background:#13161b;border-radius:8px;overflow:hidden;align-self:start}
+.demo-video video{width:100%;display:block;aspect-ratio:16 / 9;object-fit:contain;background:#13161b}
+.demo-video figcaption{padding:.65rem .8rem;font-size:.84rem;line-height:1.45;color:#E3E9EB;background:#1f262d}
+.demo-video figcaption b{color:white}
+.teaser-divider{border-top:1px solid var(--line);margin:1.3rem 0 1rem}
+@media(max-width:880px){.hero-demo{grid-template-columns:1fr;gap:1rem}.demo-video{grid-row:1}.demo-inputs{grid-template-columns:1fr 1fr}.demo-watch{margin-bottom:.4rem}}
+@media(max-width:560px){.demo-inputs{grid-template-columns:1fr}.demo-input>img,.demo-input .input-floor{width:82px;height:58px}.demo-input figcaption{font-size:.82rem}.hero-demo{gap:.75rem}.demo-video figcaption{font-size:.77rem;padding:.55rem .65rem}.teaser-divider{margin:.85rem 0}}
+
+
+/* Revision 4: quiet visual hierarchy, selective color */
+.hero{padding-bottom:24px}
+.authors{margin-top:1.15rem}
+.venue{margin:.6rem 0 0;font-size:.83rem;font-weight:500;color:var(--muted)}
+.buttons{margin-top:1.1rem}
+.btn{background:#263746}.btn:hover{background:#3d5367}
+.hero-summary{background:#F6F8F9;border:1px solid var(--line);padding:.82rem 1.05rem;margin-top:1.2rem}
+.hero-summary p{grid-template-columns:64px 1fr;margin:0;gap:.5rem;font-size:1rem}
+.hero-summary strong{color:var(--ink)}
+.overview-frame{padding:1.2rem 1.3rem;border-color:var(--line)}
+.overview-heading{margin-bottom:.8rem}
+.teaser-lead{margin:.2rem auto 0;font-size:.82rem;color:var(--muted)}
+.hero-demo{display:block;margin:0 auto;max-width:920px}
+.demo-video{border:1px solid var(--line);border-radius:7px}
+.section-title::after{display:none}
+.eyebrow,.visual-tag{color:var(--muted)}
+.challenge-copy .eyebrow{color:var(--muted)}
+.principle-grid article{background:#fff;border-color:var(--line)}
+.principle-grid .eyebrow{color:var(--stage2-ink)}
+.explorer-guide{background:#F6F8F9;box-shadow:none}
+.compare-panel .compare-header{background:#F6F8F9}
+.compare-ours{border-color:var(--stage2-border)}
+.compare-ours .compare-header{background:#EAF9F4;border-color:var(--stage2-border)}
+.compare-ours figcaption{color:var(--body)}
+.teaser-metric,.evidence-panel{background:#fff;border-color:var(--line)}
+.metric-inset .eyebrow,.evidence-panel .eyebrow{color:var(--muted)}
+.metric-large strong{color:var(--green-ink)}
+.metric-large span{color:var(--ink)}
+.chart-wrap,.media-card,.explorer{box-shadow:none}
+@media(max-width:650px){
+ .hero-summary p{display:block}
+ .hero-summary strong{display:inline-block;margin-right:.4rem;margin-bottom:0}
+ .hero-summary span{display:inline}
+ .overview-frame{padding:.9rem}
+ .hero{padding-bottom:18px}
+}
+
+
+/* Unified simulation example for the two complementary mapping goals. */
+.sim-example{margin-top:1.7rem}
+.sim-example>h3{text-align:center;color:var(--ink);font-size:1.22rem;line-height:1.35;margin:0 0 .95rem}
+.sim-example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+.sim-method{display:grid;grid-template-columns:1fr;gap:.55rem;min-width:0;border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem .8rem;background:#fff}
+.sim-method h4{margin:0;text-align:center;color:var(--ink);font-size:1rem}
+.sim-ours{border-color:var(--stage2-border)}
+.sim-ours h4{color:var(--stage2-ink)}
+.sim-method figure{min-width:0}
+.sim-method img{display:block;width:100%;aspect-ratio:1.48;object-fit:contain;background:#fff}
+.sim-method figcaption{text-align:center;font-size:.79rem;color:var(--muted);margin:.25rem 0}
+@media(max-width:650px){
+ .sim-example-grid{grid-template-columns:1fr}
+ .sim-method{grid-template-columns:1fr 1fr;gap:.45rem;padding:.55rem}
+ .sim-method h4{grid-column:1/-1}
+}
+
+
+/* Website-only sequence identifier, aligned with the existing figure column labels. */
+.a1-figure{position:relative;container-type:inline-size}
+.a1-sequence-label{position:absolute;z-index:1;left:1.7%;top:1%;font-size:3.05cqw;line-height:1.2;font-weight:700;color:#25323D;pointer-events:none}
+
+/* One semantic color system across all web charts. */
+:root{
+ --chart-nvblox:#AEBBC8;
+ --chart-isdf:#E5B27E;
+ --chart-lgsdf:#80ADFF;
+ --chart-fpaim-m:var(--green-secondary);
+ --chart-fpaim-f:var(--green-primary);
+ --chart-ablation:#C7D2DB;
+ --chart-align-success:#70B0DD;
+ --chart-align-false:#F7A2A7;
+ --chart-align-none:#BDC9D2;
+ --chart-d2-line:#689B8E;
+ --chart-d3-line:#278E76;
+ --chart-ink:#223548;
+}
+.metric-track i{background:var(--chart-lgsdf)}
+.metric-ours .metric-track i{background:var(--chart-fpaim-f)}
+.ev-track i{background:var(--chart-ablation)}
+.ev-row.baseline-ev .ev-track i{background:var(--chart-lgsdf)}
+.ours-ev .ev-track i{background:var(--chart-fpaim-m);box-shadow:inset 0 0 0 1px #86C8B5}
+.outcome-bar .seg-ok{background:var(--chart-align-success)}
+.outcome-bar .seg-false{background:var(--chart-align-false)}
+.outcome-bar .seg-none{background:var(--chart-align-none)}
+.outcome-bar span{color:var(--chart-ink)}
+.legend .swatch{border:1px solid rgba(34,53,72,.12)}
+.legend .line-key{display:inline-block;width:23px;height:0;border-top:3px solid var(--chart-d3-line)}
+.legend .line-key.d2{border-top:3px dashed var(--chart-d2-line)}
+
+
+/* Keep the title's two-line rhythm while giving the visual content more side margin. */
+.hero .container{width:min(980px,calc(100% - 48px))}
+/* The side-by-side 3D/SDF explorer needs a little more room for its controls. */
+#explorer .container{width:min(1040px,calc(100% - 48px))}
+@media(max-width:650px){.hero .container,#explorer .container{width:calc(100% - 30px)}}
+
+/* Publication identity: dark affiliations, restrained blue journal label. */
+.affil{color:#171B20}
+.venue{color:var(--blue-ink);font-weight:600}
+.btn:disabled{font:inherit;font-size:.88rem;font-weight:650;line-height:1;border:none;opacity:.64;cursor:default;transform:none}
+.btn:disabled:hover{background:#263746;transform:none}
+</style>
+
+</head>
+<body>
+<nav class="subnav" id="subnav" aria-label="Section navigation"><div class="subnav-inner">
+<a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#explorer">Interactive</a><a href="#realworld">Real World</a><a href="#alignment">Alignment</a><a href="#mapping">Mapping</a><a href="#drift">Drift</a><a href="#code">Code</a><a href="#bibtex">Citation</a>
+</div></nav><header class="hero" id="top">
+  <div class="container">
+    <h1>FP-AIM: Floorplan-Aware Alignment and Implicit Mapping<br> for Sparse-Ranging Micro-Quadrotors</h1>
+    <p class="authors">Jeongeon Lee<sup>1,*</sup>, Seongwon Kim<sup>2,*</sup>, Pyojin Kim<sup>2,&dagger;</sup>, Kyungdon Joo<sup>1,&dagger;</sup></p>
+    <p class="affil"><sup>1</sup>Ulsan National Institute of Science and Technology (UNIST) &nbsp;&middot;&nbsp; <sup>2</sup>Gwangju Institute of Science and Technology (GIST)</p>
+    <p class="affil-note"><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>&dagger;</sup>Corresponding authors</p>
+    <p class="venue">IEEE Robotics and Automation Letters (RA-L) &middot; 2026</p>
+
+    <div class="buttons">
+      <!-- Paper link intentionally inactive until publication/arXiv. -->
+      <button type="button" class="btn" disabled aria-label="Paper link coming soon">
+        <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0z"/></svg>
+        Paper
+      </button>
+      <!-- Supplementary link intentionally inactive until the revised video is available. -->
+      <button type="button" class="btn" disabled aria-label="Video link coming soon">
+        <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg>
+        Video
+      </button>
+      <a class="btn" href="#explorer" aria-label="Jump to interactive reconstruction explorer">
+        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M234.5 5.7c13.9-5 29.1-5 43.1 0l192 68.6C495 83.4 512 107.5 512 134.6V377.4c0 27-17 51.2-42.5 60.3l-192 68.6c-13.9 5-29.1 5-43.1 0l-192-68.6C17 428.6 0 404.5 0 377.4V134.6c0-27 17-51.2 42.5-60.3l192-68.6zM256 66L82.3 128 256 190l173.7-62L256 66zm32 368.6l160-57.1v-188L288 246.6v188z"/></svg>
+        Interactive
+      </a>
+      <a class="btn" href="#code" aria-label="Jump to code release information">
+        <svg viewBox="0 0 640 512" aria-hidden="true"><path d="M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zM480 96c-12.5 12.5-12.5 32.8 0 45.3L538.7 200 480 258.7c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l80-80c12.5-12.5 12.5-32.8 0-45.3l-80-80c-12.5-12.5-32.8-12.5-45.3 0zm-320 0c-12.5-12.5-32.8-12.5-45.3 0l-80 80c-12.5 12.5-12.5 32.8 0 45.3l80 80c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L101.3 200 160 141.3c12.5-12.5 12.5-32.8 0-45.3z"/></svg>
+        Code · Coming soon
+      </a>
+    </div>
+    <div class="hero-summary">
+      <p><strong>TL;DR</strong><span>FP-AIM uses a 3D floorplan as a shared structural reference to align local observations and reconstruct 3D maps for micro-quadrotors. With only six range beams and local odometry, it preserves room-scale structures while incorporating observed local geometry.</span></p>
+    </div>
+  </div>
+</header><section id="overview" class="overview container" aria-label="FP-AIM overview">
+  <div class="overview-frame teaser-v2">
+    <div class="overview-heading">
+      <h2>Mapping with sparse range sensing</h2>
+      <p class="teaser-lead">Simulation &middot; 20&times; online sequence</p>
+    </div>
+    <div id="overview-animation" class="hero-demo">
+      <figure class="demo-video" aria-label="Animated simulation reconstruction">
+        <video id="hero-mapping-video" src="assets/mapping_teaser.mp4" playsinline muted autoplay loop controls preload="metadata" poster="assets/mapping_poster.webp" aria-label="Animated simulation: comparing ground truth, iSDF, LGSDF and FP-AIM while a micro-quadrotor moves and maps."></video>
+      </figure>
+    </div>
+    <div class="teaser-divider"></div>
+    <div class="teaser-label"><span>Real-world reconstruction</span><span>Sequence A1</span></div>
+    <div class="teaser-compare">
+      <figure class="compare-panel">
+        <div class="compare-header"><span>Reference</span><b>Actual indoor scene</b></div>
+        <img src="assets/hero_reference.webp" alt="RGB reference of the actual indoor room, with dashed wall and solid table regions." />
+        <figcaption>Reference geometry</figcaption>
+      </figure>
+      <figure class="compare-panel compare-baseline">
+        <div class="compare-header"><span>Without floorplan in mapping</span><b>LGSDF</b></div>
+        <img src="assets/hero_baseline.webp" alt="Measurement-only LGSDF reconstruction showing an incomplete wall and distorted table region." />
+        <figcaption>Fragmented walls and less coherent table geometry</figcaption>
+      </figure>
+      <figure class="compare-panel compare-ours">
+        <div class="compare-header"><span>With floorplan-aware mapping</span><b>FP-AIM</b></div>
+        <img src="assets/hero_result.webp" alt="FP-AIM reconstruction of the same room, showing more coherent walls and an observed table region." />
+        <figcaption>Coherent walls and observed details</figcaption>
+      </figure>
+    </div>
+    <p class="overview-note">Qualitative comparison with onboard odometry. Dashed: wall; solid: table. Mesh colors represent surface normals.</p>
+  </div>
+  <div class="teaser-metric">
+    <div class="metric-inset">
+      <span class="eyebrow">Simulation benchmark</span>
+      <div class="metric-large"><strong>75%</strong><span>lower average<br>distance-field error</span></div>
+      <p>Signed distance to surfaces (SDF).</p>
+    </div>
+    <div class="metric-bars" aria-label="Average SDF error in centimeters: LGSDF 12.65, FP-AIM full pipeline 3.12">
+      <div class="metric-bar-row"><span>LGSDF</span><div class="metric-track"><i style="--value:100%"></i></div><b>12.65 cm</b></div>
+      <div class="metric-bar-row metric-ours"><span>FP-AIM<sub>F</sub></span><div class="metric-track"><i style="--value:24.66%"></i></div><b>3.12 cm</b></div>
+      <p>FP-AIM: estimated alignment; LGSDF: ground-truth poses. Mean over three scenes and three seeds. <a href="#mapping">Details</a></p>
+    </div>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="abstract">
+  <div class="container">
+    <h2 class="section-title">Abstract</h2>
+    <div class="abstract-text narrow">
+<p>Micro-quadrotors are well suited for 3D mapping in confined indoor environments, but strict payload constraints often restrict onboard perception to sparse range sensing and lightweight local odometry, leaving limited geometric evidence for structurally consistent reconstruction. Architectural floorplans can supplement these observations with global structural information, but exploiting this information for online mapping requires aligning the local odometry frame to the floorplan and incorporating scene geometry absent from it.</p>
+<p>We propose <strong>FP-AIM</strong>, a two-stage framework that uses a 3D floorplan as a shared structural reference for global alignment and continual implicit mapping. The first stage estimates the local-to-world transform using a particle filter and a 2D floorplan-derived signed distance field (SDF), with candidate verification over subsequent motion to reduce false convergence. The second stage initializes a continuous 3D SDF from the floorplan and refines it online through conflict-aware hybrid supervision, preserving floorplan-consistent structure while incorporating measurement-supported local geometry.</p>
+<p>In simulation, FP-AIM achieves an 85.19% global alignment success rate using four horizontal beams and improves reconstruction quality over measurement-only mapping baselines. Four real-world sequences, one using onboard odometry aided by the Flow deck and three using ARKit odometry, qualitatively demonstrate the reconstruction of room-scale structures and observed local geometry.</p>
+<p class="keywords"><strong>Index Terms &mdash;</strong> Mapping, Localization, Range Sensing</p>
+</div>
+  </div>
+</section>
+<hr class="divider">
+<section class="section tint-section" id="motivation">
+<div class="container">
+  <h2 class="section-title">Why FP-AIM?</h2>
+  <p class="section-lead">Payload constraints limit micro-quadrotors to sparse sensing, making structurally consistent reconstruction challenging. Architectural floorplans provide global structural information but introduce two challenges.</p>
+  <div class="motivation-strip">
+    <div><img src="assets/hero_drone.webp" alt="Crazyflie platform with sparse range sensors"></div>
+    <div><h3>Limited onboard sensing</h3><p>Six directional ToF beams and lightweight local odometry supply sparse geometric evidence, unlike dense depth or LiDAR scanning.</p></div>
+    <div><h3>Available structural information</h3><p>A given 3D floorplan describes room boundaries and other architectural structure beyond the measurements.</p></div>
+  </div>
+  <div class="challenge-grid">
+    <article class="challenge">
+      <div class="challenge-image align-img"><img src="assets/ambiguous_alignment.webp" alt="Incorrect pose hypothesis on a 2D floorplan SDF, drawn from the paper’s alignment lifecycle."></div>
+      <div class="challenge-copy"><span class="eyebrow">Challenge 1 · Alignment</span><h3>Where is the robot in the floorplan?</h3><p>The local odometry and floorplan frames are independent. Sparse and partially occluded ranges make alignment ambiguous.</p></div>
+    </article>
+    <article class="challenge">
+      <div class="challenge-image"><img src="assets/local_geometry.webp" alt="Real-world table and boxes, examples of local geometry."></div>
+      <div class="challenge-copy"><span class="eyebrow">Challenge 2 · Mapping</span><h3>What if observations disagree with the floorplan?</h3><p>Floorplans encode structural layouts rather than the current state of the environment. Observed local geometry may conflict with the floorplan.</p></div>
+    </article>
+  </div>
+</div></section>
+<hr class="divider">
+<section class="section" id="method">
+  <div class="container">
+    <h2 class="section-title gap">How FP-AIM Works</h2>
+    <p class="section-lead">One floorplan, two connected stages.</p>
+<div class="stages-grid">
+  <article class="stage-card"><span class="eyebrow">Stage 1</span><h3>Floorplan-aware global alignment</h3><p>A particle filter evaluates four horizontal range beams against a 2D floorplan SDF. It verifies a retained pose candidate over subsequent motion and globally reinitializes when tracking remains invalid.</p><span class="stage-out"><b>Output</b> · Estimated local-to-world transform</span></article>
+  <article class="stage-card stage-two"><span class="eyebrow">Stage 2</span><h3>Floorplan-aware implicit mapping</h3><p>Warm-start a neural 3D SDF from the floorplan and refine it online using aligned sparse range observations. Conflict-aware hybrid supervision (CHS) selects between floorplan-derived and observation-accumulated SDF targets.</p><span class="stage-out"><b>Output</b> · Refined continuous SDF and mesh</span></article>
+</div>
+<figure class="reveal method-figure">
+      <!-- assets/method_overview.png: Fig. 2 of the paper. -->
+      <div class="media-card"><img src="assets/method_overview.png" alt="Two-stage FP-AIM pipeline: Stage 1 global alignment with a particle filter and a validation and recovery lifecycle, Stage 2 implicit mapping with floorplan-guided initialization and conflict-aware hybrid supervision." loading="lazy"></div>
+    </figure>
+    <figure class="sim-example">
+      <h3>Preserving structure and refining local geometry</h3>
+      <div class="sim-example-grid">
+        <div class="sim-method">
+          <h4>LGSDF</h4>
+          <figure><img src="assets/merom_lgsdf_full.png" alt="Merom_0_int full-scene LGSDF reconstruction" loading="lazy"><figcaption>Full scene</figcaption></figure>
+          <figure><img src="assets/merom_lgsdf_close.png" alt="Merom_0_int LGSDF close-up: walls and local geometry" loading="lazy"><figcaption>Close-up</figcaption></figure>
+        </div>
+        <div class="sim-method sim-ours">
+          <h4>FP-AIM<sub>M</sub></h4>
+          <figure><img src="assets/merom_fpaim_m_full.png" alt="Merom_0_int full-scene FP-AIM mapping-only reconstruction" loading="lazy"><figcaption>Full scene</figcaption></figure>
+          <figure><img src="assets/merom_fpaim_m_close.png" alt="Merom_0_int FP-AIM mapping-only close-up: walls and local geometry" loading="lazy"><figcaption>Close-up</figcaption></figure>
+        </div>
+        <div class="sim-method">
+          <h4>Ground truth</h4>
+          <figure><img src="assets/merom_gt_full.png" alt="Merom_0_int ground-truth full scene" loading="lazy"><figcaption>Full scene</figcaption></figure>
+          <figure><img src="assets/merom_gt_close.png" alt="Merom_0_int ground-truth close-up" loading="lazy"><figcaption>Close-up</figcaption></figure>
+        </div>
+      </div>
+      <figcaption class="caption">Merom_0_int · Both methods use ground-truth poses. The CHS-specific comparison is shown in the <a href="#mapping">mapping results</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="explorer">
+  <div class="container">
+    <h2 class="section-title">Interactive Reconstruction</h2>
+    <p class="section-lead">Rotate the reconstructed 3D mesh and compare SDF cross-sections.</p>
+
+    <div class="explorer-guide">
+      <div>FP-AIM<sub>F</sub>: estimated alignment. FP-AIM<sub>M</sub> and mapping baselines: ground-truth poses.</div>
+      <div class="guide-actions"><button type="button" data-preset="gt" class="chip">Compare FP-AIM<sub>F</sub> with GT</button><button type="button" data-preset="lgsdf" class="chip">Compare with LGSDF</button></div>
+    </div>
+    <!-- Data: assets/viewer/scenes.json plus one .glb mesh and one SDF mosaic .png per scene and method.
+         Generate them with tools/export_viewer_assets.py. Meshes must contain geometry only (no creator metadata). -->
+    <div class="explorer reveal" id="explorer-app" data-assets="assets/viewer/">
+      <div class="ex-bar">
+        <div class="ex-group" id="ex-scene-group"><span class="ex-label">Scene</span><div class="chips" id="ex-scenes" role="radiogroup" aria-label="Scene"></div></div>
+        <div class="ex-group"><span class="ex-label">Method</span><div class="chips" id="ex-methods" role="radiogroup" aria-label="Method"></div></div>
+      </div>
+      <p class="ex-placeholder" id="ex-placeholder" hidden>Synthetic placeholder geometry. This is neither the actual scene nor a result from the paper; the reconstructions from the evaluation will replace it.</p>
+
+      <div class="ex-grid">
+        <div class="ex-view">
+          <div id="ex-canvas"></div>
+          <span class="ex-tag" id="ex-mesh-label">Mesh</span>
+          <div class="ex-tools">
+            <button class="ex-tool" id="ex-rotate" type="button" aria-pressed="false">Auto-rotate</button>
+            <button class="ex-tool" id="ex-reset" type="button">Reset view</button>
+          </div>
+          <div class="ex-status" id="ex-status" role="status">Loading&hellip;</div>
+          <p class="ex-hint">Drag to rotate &middot; right-drag to pan &middot; click, then scroll to zoom</p>
+        </div>
+
+        <div class="ex-slices">
+          <figure class="ex-slice">
+            <figcaption><span class="kind">SDF slice</span><span id="ex-a-label"></span><span class="ex-read"><b id="ex-a-read"></b><span id="ex-a-axes"></span></span></figcaption>
+            <div class="ex-slice-box"><canvas id="ex-a" aria-label="SDF slice of the selected method at the cutting plane"></canvas></div>
+          </figure>
+          <figure class="ex-slice" id="ex-panel-b">
+            <figcaption><label class="kind" for="ex-compare">Compare with</label><select id="ex-compare"></select><span class="ex-read"><b id="ex-b-read"></b><span id="ex-b-axes"></span></span></figcaption>
+            <div class="ex-slice-box"><canvas id="ex-b" aria-label="SDF slice of the comparison method at the cutting plane"></canvas></div>
+          </figure>
+        </div>
+      </div>
+
+      <div class="ex-controls">
+        <div class="seg" role="radiogroup" aria-label="Slice axis">
+          <button type="button" role="radio" data-axis="2" aria-checked="true">Z</button>
+          <button type="button" role="radio" data-axis="0" aria-checked="false">X</button>
+          <button type="button" role="radio" data-axis="1" aria-checked="false">Y</button>
+        </div>
+        <div class="ex-slider">
+          <span id="ex-lo">Bottom</span>
+          <input type="range" id="ex-pos" min="0" max="1000" value="380" aria-label="Cutting plane position">
+          <span id="ex-hi">Top</span>
+        </div>
+        <output class="ex-pos" id="ex-pos-read" for="ex-pos"></output>
+        <label class="ex-check"><input type="checkbox" id="ex-cut" checked> Cut mesh at plane</label>
+        <label class="ex-check"><input type="checkbox" id="ex-tint" checked> SDF on plane</label>
+      </div>
+
+      <div class="ex-legend">
+        <span>Signed distance [m]</span>
+        <div class="ex-cbar"><canvas id="ex-cbar" aria-hidden="true"></canvas><span id="ex-cmin"></span><span id="ex-czero">0</span><span id="ex-cmax"></span></div>
+        <span class="ex-key"><i style="background:#fff"></i>surface (zero level)</span>
+        <span class="ex-key"><i style="background:#808080"></i>unknown</span>
+      </div>
+      <p class="mini-note" style="margin:.6rem 0 0">SDF values are clipped to −1 to 2 m.</p>
+      <noscript><p class="mini-note">The interactive view needs JavaScript. The static comparison is shown in the Mapping section below.</p></noscript>
+    </div>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="realworld">
+  <div class="container">
+    <h2 class="section-title">Real-World Demonstrations</h2>
+    <p class="section-lead">Qualitative results: A1 uses Flow-deck-aided onboard EKF odometry; A2, A3 and B use ARKit odometry on a hand-carried rig. Both methods use the same estimated transform; FP-AIM maps after verification, whereas LGSDF uses all frames.</p>
+
+    <figure class="reveal" style="margin-top:0;max-width:900px;margin-left:auto;margin-right:auto">
+      <!-- assets/realworld_a1.png: Fig. 1 of the paper. -->
+      <div class="media-card a1-figure"><span class="a1-sequence-label" aria-hidden="true">A1</span><img src="assets/realworld_a1_web.png" alt="Sequence A1: RGB reference views and LGSDF and FP-AIM reconstructions of the full scene, table region and wall region." loading="lazy"></div>
+      <figcaption class="caption"><strong>Sequence A1 · Full pipeline with onboard odometry.</strong> FP-AIM preserves room-scale structure and captures the observed table region more coherently than LGSDF.</figcaption>
+    </figure>
+
+    <figure style="margin-top:1.8rem" class="reveal">
+      <!-- assets/realworld_arkit.png: Fig. 5 of the paper. -->
+      <div class="media-card"><img src="assets/realworld_arkit.png" alt="RGB views and LGSDF and FP-AIM reconstructions for sequences A2, A3 (clutter) and B (large room)." loading="lazy"></div>
+      <figcaption class="caption"><strong>A2, A3 and B.</strong> FP-AIM reconstructs the added clutter in A3; objects in the larger room B remain coarse.</figcaption>
+    </figure>
+
+    <details class="more">
+      <summary><span class="closed">Show repeated alignment trials</span><span class="opened">Hide trials</span></summary>
+      <div class="table-scroll compact-table narrow-table">
+        <table aria-label="Repeated real-world Stage 1 trials">
+              <thead><tr><th>Trial</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+              <tbody>
+                <tr><td>Trajectory in free space (%)</td><td>98.3</td><td>99.1</td><td>99.6</td><td>100.0</td><td>100.0</td></tr>
+                <tr><td>Endpoints in map domain (%)</td><td>85.7</td><td>92.7</td><td>93.9</td><td>88.7</td><td>94.6</td></tr>
+                <tr><td>Pass</td><td>&ndash;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td>&ndash;</td><td class="yes">&#10003;</td></tr>
+              </tbody>
+            </table>
+      </div>
+      <p class="table-note narrow-table">Five trajectories in B. A trial passes when at least 90% of aligned trajectory samples lie in floorplan free space and at least 90% of horizontal-beam endpoints lie within the map domain; three of five pass. The test detects gross misalignment only.</p>
+    </details>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="alignment">
+  <div class="container">
+    <h2 class="section-title">Global Alignment</h2>
+    <p class="section-lead">Four horizontal beams, drift-free synthetic local odometry, and 405 held-out test runs per method across three simulated scenes. Success requires horizontal translation error ≤ 1.0 m and yaw error ≤ 30°.</p>
+
+    <div class="chart-wrap reveal">
+      <div class="chart-head"><span class="chart-title">Outcome of each trial, % of test runs</span></div>
+      <div class="outcome" role="img" aria-label="FP-AIM: 85.19% success, 9.63% false convergence, 5.19% non-convergence. AMCL: 77.53%, 15.56%, 6.91%. MCL: 62.22%, 23.95%, 13.83%.">
+        <span class="outcome-name">FP-AIM</span>
+        <div class="outcome-bar"><span class="seg-ok" style="flex:85.19">85.19</span><span class="seg-false sm" style="flex:9.63">9.63</span><span class="seg-none sm" style="flex:5.19">5.19</span></div>
+        <span class="outcome-name">AMCL</span>
+        <div class="outcome-bar"><span class="seg-ok" style="flex:77.53">77.53</span><span class="seg-false" style="flex:15.56">15.56</span><span class="seg-none sm" style="flex:6.91">6.91</span></div>
+        <span class="outcome-name">MCL</span>
+        <div class="outcome-bar"><span class="seg-ok" style="flex:62.22">62.22</span><span class="seg-false" style="flex:23.95">23.95</span><span class="seg-none" style="flex:13.83">13.83</span></div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch" style="background:var(--chart-align-success)"></i>Success</span>
+        <span><i class="swatch" style="background:var(--chart-align-false)"></i>False convergence</span>
+        <span><i class="swatch" style="background:var(--chart-align-none)"></i>Non-convergence</span>
+      </div>
+    </div>
+
+    <details class="more">
+      <summary><span class="closed">Show tables</span><span class="opened">Hide tables</span></summary>
+      <div class="table-scroll">
+        <table aria-label="Quantitative results for global alignment">
+        <thead><tr><th>Method</th><th>Success (%) &uarr;</th><th>False conv. (%) &darr;</th><th>Non-conv. (%) &darr;</th><th>Failure (%) &darr;</th><th>Conv. frames &darr;</th><th>Trans. err. (m) &darr;</th><th>Rot. err. (deg) &darr;</th></tr></thead>
+        <tbody>
+          <tr><td>AMCL</td><td class="second">77.53 <span class="pm">&plusmn; 0.86</span></td><td class="second">15.56 <span class="pm">&plusmn; 0.74</span></td><td class="second">6.91 <span class="pm">&plusmn; 1.13</span></td><td class="second">22.47 <span class="pm">&plusmn; 0.86</span></td><td>237.24 <span class="pm">&plusmn; 10.30</span></td><td>0.0682 <span class="pm">&plusmn; 0.0046</span></td><td class="second">2.2027 <span class="pm">&plusmn; 0.1458</span></td></tr>
+          <tr><td>MCL</td><td>62.22 <span class="pm">&plusmn; 0.74</span></td><td>23.95 <span class="pm">&plusmn; 2.60</span></td><td>13.83 <span class="pm">&plusmn; 3.08</span></td><td>37.78 <span class="pm">&plusmn; 0.74</span></td><td class="best">139.37 <span class="pm">&plusmn; 21.93</span></td><td class="best">0.0662 <span class="pm">&plusmn; 0.0055</span></td><td>2.2244 <span class="pm">&plusmn; 0.0500</span></td></tr>
+          <tr><td><strong>FP-AIM</strong></td><td class="ours best">85.19 <span class="pm">&plusmn; 1.28</span></td><td class="ours best">9.63 <span class="pm">&plusmn; 0.74</span></td><td class="ours best">5.19 <span class="pm">&plusmn; 1.48</span></td><td class="ours best">14.81 <span class="pm">&plusmn; 1.28</span></td><td class="ours second">174.48 <span class="pm">&plusmn; 22.85</span></td><td class="ours">0.0682 <span class="pm">&plusmn; 0.0067</span></td><td class="ours best">1.7602 <span class="pm">&plusmn; 0.1498</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="table-note">Mean &plusmn; standard deviation across seeds. Best in bold, second-best underlined. Convergence frames and pose errors are averaged over successful trials.</p>
+      <h3 class="sub-title">Lifecycle ablation</h3>
+      <div class="table-scroll compact-table narrow-table">
+        <table aria-label="Ablation of the alignment lifecycle">
+            <thead><tr><th>Variant</th><th>Succ. &uarr;</th><th>False conv. &darr;</th><th>Non-conv. &darr;</th><th>Failure &darr;</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Full</strong></td><td class="ours best">85.19</td><td class="ours best">9.63</td><td class="ours">5.19</td><td class="ours best">14.81</td></tr>
+              <tr><td>w/o Recovery</td><td>55.56</td><td>21.73</td><td>22.72</td><td>44.44</td></tr>
+              <tr><td>w/o Cand. verification</td><td>82.72</td><td>16.79</td><td class="best">0.49</td><td>17.28</td></tr>
+            </tbody>
+          </table>
+      </div>
+      <p class="table-note narrow-table">% of test runs, mean across seeds. Candidate verification cuts false convergence from 16.79% to 9.63%. Without recovery, success falls to 55.56%.</p>
+    </details>
+
+    <figure class="fig-narrow reveal">
+      <!-- assets/alignment_lifecycle.png: Fig. 3 of the paper. -->
+      <div class="media-card"><img src="assets/alignment_lifecycle.png" alt="Timeline of one global-alignment run with four particle snapshots: incorrect initial hypothesis, recovery by global reinitialization, candidate selection, and verification." loading="lazy"></div>
+      <figcaption class="caption"><strong>Alignment lifecycle on Merom_0_int.</strong> (A) Incorrect initial hypothesis, (B) recovery, (C) candidate selection, (D) verification.</figcaption>
+    </figure>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="mapping">
+  <div class="container">
+    <h2 class="section-title">Reconstruction From Six Range Beams</h2>
+    <p class="section-lead">The baselines and FP-AIM<sub>M</sub> use ground-truth poses; FP-AIM<sub>F</sub> uses the estimated local-to-world transform. All methods receive the same range streams, while processed frames may differ with update rates.</p>
+
+    <p class="caption" style="margin:.7rem auto 1rem"><a href="#overview-animation">View the online reconstruction animation</a></p>
+    <figure class="reveal" style="margin-top:1.8rem">
+      <!-- assets/qualitative_sim.png: Fig. 4 of the paper. -->
+      <div class="media-card"><img src="assets/qualitative_sim.png" alt="SDF slices, meshes and close-ups for nvblox, LGSDF, FP-AIM_M, FP-AIM_F and ground truth on Rs_int, Merom_0_int and Ihlen_0_int." loading="lazy"></div>
+    </figure>
+
+    <div class="chart-wrap reveal">
+      <div class="chart-head">
+        <span class="chart-title" id="map-chart-title"></span>
+        <div class="chips" id="metric-chips" role="radiogroup" aria-label="Metric"></div>
+      </div>
+      <canvas id="map-chart" aria-label="Reconstruction error by scene and method"></canvas>
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch" style="background:var(--chart-nvblox)"></i>nvblox</span>
+        <span><i class="swatch" style="background:var(--chart-isdf)"></i>iSDF</span>
+        <span><i class="swatch" style="background:var(--chart-lgsdf)"></i>LGSDF</span>
+        <span><i class="swatch" style="background:var(--chart-fpaim-m)"></i>FP-AIM_M</span>
+        <span><i class="swatch" style="background:var(--chart-fpaim-f)"></i>FP-AIM_F</span>
+      </div>
+    </div>
+
+    <div class="evidence-panel">
+      <div><span class="eyebrow">Controlled mapping comparison · GT poses</span><h3>Why hybrid supervision matters</h3><p>Floorplan-derived structure and measurement-supported local geometry are complementary. CHS selects between their SDF targets to preserve floorplan-consistent structure and incorporate observed local geometry.</p><p class="mini-note">Full FP-AIM reduces observed-region SDF error from 8.58 cm (raw floorplan) to 4.96 cm, while retaining low unobserved-region error (2.64 cm). All configurations share observation masks over three scenes and three seeds.</p></div>
+      <div class="evidence-bars" aria-label="Unobserved SDF errors, centimeters">
+        <strong>Unobserved-region SDF error</strong>
+        <div class="ev-row baseline-ev"><span>LGSDF</span><div class="ev-track"><i style="width:89.27%"></i></div><b>13.39</b></div>
+        <div class="ev-row"><span>FP-AIM FP-only</span><div class="ev-track"><i style="width:43%"></i></div><b>6.45</b></div>
+        <div class="ev-row"><span>FP-AIM w/o CHS</span><div class="ev-track"><i style="width:93.13%"></i></div><b>13.97</b></div>
+        <div class="ev-row ours-ev"><span>Full FP-AIM</span><div class="ev-track"><i style="width:17.6%"></i></div><b>2.64</b></div>
+        <small>cm · scale 0–15 cm</small>
+      </div>
+    </div>
+    <details class="more">
+      <summary><span class="closed">Show tables</span><span class="opened">Hide tables</span></summary>
+      <div class="table-scroll">
+        <table aria-label="Quantitative 3D reconstruction results" id="map-table">
+        <thead><tr><th>Scene</th><th>nvblox</th><th>iSDF</th><th>LGSDF</th><th>FP-AIM_M</th><th>FP-AIM_F</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="table-note">In cm, lower is better, averaged over three seeds. Best in bold, second-best underlined. Zero is assigned to unknown nvblox ESDF queries.</p>
+      <h3 class="sub-title">Controlled mapping comparison</h3>
+      <div class="table-scroll compact-table narrow-table">
+        <table aria-label="Controlled mapping comparison averaged over three scenes and three seeds">
+            <thead><tr><th>Method</th><th>Obs. SDF &darr;</th><th>Unobs. SDF &darr;</th><th>All SDF &darr;</th><th>Chamfer &darr;</th></tr></thead>
+            <tbody>
+              <tr><td>Raw floorplan (ref.)</td><td>8.58</td><td>2.98</td><td>3.27</td><td>8.64</td></tr>
+              <tr><td>LGSDF</td><td>5.32</td><td>13.39</td><td>12.98</td><td>10.09</td></tr>
+              <tr><td>LGSDF + FP init.</td><td>5.47</td><td>13.59</td><td>13.18</td><td>10.35</td></tr>
+              <tr><td>FP-AIM (FP-only)</td><td>11.57</td><td>6.45</td><td>6.71</td><td>8.68</td></tr>
+              <tr><td>FP-AIM w/o CHS</td><td>5.76</td><td>13.97</td><td>13.56</td><td>10.24</td></tr>
+              <tr><td>FP-AIM w/o FP init.</td><td class="best">4.88</td><td>2.70</td><td>2.81</td><td>7.48</td></tr>
+              <tr><td><strong>Full FP-AIM</strong></td><td class="ours">4.96</td><td class="ours best">2.64</td><td class="ours best">2.76</td><td class="ours best">7.41</td></tr>
+            </tbody>
+          </table>
+      </div>
+      <p class="table-note narrow-table">In cm, three scenes and three seeds, ground-truth poses. Obs. and Unobs.: anchors with and without beam intersections. Removing conflict-aware hybrid supervision (CHS) raises the unobserved-region error from 2.64 to 13.97 cm.</p>
+      <p class="table-note narrow-table"><strong>Runtime.</strong> Global alignment 29.67 ms per frame (33.7 Hz) and online mapping 55.70 ms per update (18.0 Hz) on an offboard server with an NVIDIA RTX 4090, against a 20 Hz range stream. Timings exclude floorplan warm-start and evaluation-only mesh extraction.</p>
+    </details>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="drift">
+  <div class="container">
+    <h2 class="section-title">Sensitivity to Odometry Drift</h2>
+    <p class="section-lead">The local-to-world transform remains fixed during mapping. Under accumulated local-odometry drift, full-pipeline SDF error rises from 3.13 cm to 7.78 cm, and Chamfer distance rises from 7.83 cm to 11.93 cm.</p>
+
+    <figure class="fig-mid reveal" style="margin-top:0">
+      <div class="media-card"><img src="assets/drift_d3_reconstructions.png" alt="D3 reconstructions of Merom_0_int, Rs_int and Ihlen_0_int at the clean, low, medium and high drift levels." loading="lazy"></div>
+      <figcaption class="caption"><strong>D3 reconstructions.</strong> Drift increases from left to right; the fixed transform does not compensate for it.</figcaption>
+    </figure>
+
+    <div class="chart-wrap reveal">
+      <div class="chart-head">
+        <span class="chart-title" id="drift-chart-title"></span>
+        <div class="chips" id="drift-chips" role="radiogroup" aria-label="Drift metric"></div>
+      </div>
+      <canvas id="drift-chart" aria-label="Mapping error against injected drift level for D2 and D3"></canvas>
+      <div class="legend" aria-hidden="true">
+        <span><i class="line-key d2"></i>D2 &middot; mapping only</span>
+        <span><i class="line-key"></i>D3 &middot; full pipeline, fixed transform</span>
+      </div>
+    </div>
+
+    <details class="more">
+      <summary><span class="closed">Show additional drift diagnostics</span><span class="opened">Hide details</span></summary>
+      <p class="table-note"><strong>Setup.</strong> Gaussian noise is added to every 0.1-s motion increment and accumulated: 0.25 cm and 0.05&deg; (low), 0.50 cm and 0.10&deg; (medium), 1.00 cm and 0.20&deg; (high) per increment. D1 applies it to Stage 1 only, D2 to Stage 2 only, D3 to the full pipeline.</p>
+      <h3 class="sub-title">D2 and D3: trajectory and mapping errors</h3>
+      <div class="table-scroll">
+        <table aria-label="D2 and D3 drift diagnostics averaged over three scenes">
+        <thead><tr><th>Test</th><th>Level</th><th>XY RMSE (m)</th><th>Final XY (m)</th><th>Final yaw (&deg;)</th><th>SDF (cm)</th><th>Accuracy (cm)</th><th>Completion (cm)</th><th>Chamfer (cm)</th><th>Alignment</th></tr></thead>
+        <tbody>
+          <tr><td>D2</td><td>Clean</td><td>0.000</td><td>0.000</td><td>0.000</td><td>2.83</td><td>3.90</td><td>10.92</td><td>7.41</td><td>&ndash;</td></tr>
+          <tr><td>D2</td><td>Low</td><td>0.195</td><td>0.386</td><td>4.072</td><td>3.43</td><td>5.61</td><td>11.28</td><td>8.44</td><td>&ndash;</td></tr>
+          <tr><td>D2</td><td>Medium</td><td>0.387</td><td>0.773</td><td>8.143</td><td>4.64</td><td>7.73</td><td>11.49</td><td>9.61</td><td>&ndash;</td></tr>
+          <tr><td>D2</td><td>High</td><td>0.767</td><td>1.543</td><td>16.286</td><td>6.99</td><td>10.90</td><td>11.78</td><td>11.34</td><td>&ndash;</td></tr>
+          <tr class="sep"><td>D3</td><td>Clean</td><td>0.074</td><td>0.055</td><td>0.448</td><td>3.13</td><td>4.51</td><td>11.16</td><td>7.83</td><td>3/3</td></tr>
+          <tr><td>D3</td><td>Low</td><td>0.312</td><td>0.522</td><td>3.185</td><td>4.25</td><td>6.73</td><td>11.34</td><td>9.04</td><td>3/3</td></tr>
+          <tr><td>D3</td><td>Medium</td><td>0.637</td><td>1.024</td><td>5.511</td><td>5.69</td><td>9.05</td><td>11.63</td><td>10.34</td><td>3/3</td></tr>
+          <tr><td>D3</td><td>High</td><td>1.339</td><td>2.105</td><td>10.632</td><td>7.78</td><td>12.18</td><td>11.68</td><td>11.93</td><td>3/3</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="table-note">Averaged over the three scenes. Trajectory columns: injected drift relative to the nominal trajectory for D2, actual Stage 2 mapping input relative to ground truth for D3.</p>
+
+      <figure class="fig-mid">
+        <div class="media-card"><img src="assets/drift_trajectories.png" alt="Top-view trajectories for Rs_int, Merom_0_int and Ihlen_0_int: ground truth against the low-drift mapping input (top row) and the high-drift mapping input (bottom row)." loading="lazy"></div>
+        <figcaption class="caption"><strong>Stage 2 mapping input under a fixed Stage 1 transform.</strong> Ground truth against the low-drift (top) and high-drift (bottom) input.</figcaption>
+      </figure>
+
+      <h3 class="sub-title">D1: alignment under drift</h3>
+      <div class="table-scroll">
+        <table aria-label="D1 Stage 1 alignment-only drift stress test">
+          <thead><tr><th>Seed</th><th>Level</th><th>Runs</th><th>Success</th><th>False conv.</th><th>Non-conv.</th><th>XY error (cm)</th><th>Yaw error (&deg;)</th></tr></thead>
+          <tbody>
+            <tr><td>2026</td><td>Clean</td><td>18</td><td>94.4%</td><td>1</td><td>0</td><td>4.49</td><td>2.032</td></tr>
+            <tr><td>2026</td><td>Low</td><td>18</td><td>94.4%</td><td>1</td><td>0</td><td>6.86</td><td>2.480</td></tr>
+            <tr><td>2026</td><td>Medium</td><td>18</td><td>94.4%</td><td>1</td><td>0</td><td>6.55</td><td>1.499</td></tr>
+            <tr><td>2026</td><td>High</td><td>18</td><td>88.9%</td><td>1</td><td>1</td><td>4.90</td><td>2.620</td></tr>
+            <tr class="sep"><td>2027</td><td>Low</td><td>18</td><td>83.3%</td><td>2</td><td>1</td><td>5.69</td><td>1.596</td></tr>
+            <tr><td>2027</td><td>Medium</td><td>18</td><td>94.4%</td><td>1</td><td>0</td><td>5.58</td><td>1.227</td></tr>
+            <tr><td>2027</td><td>High</td><td>18</td><td>88.9%</td><td>2</td><td>0</td><td>5.72</td><td>2.629</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Success stays between 83.3% and 94.4% with no monotonic trend. Errors are averaged over successful runs.</p>
+    </details>
+    <p class="mini-note" style="max-width:840px;margin:1.25rem auto 0;text-align:center"><strong>Limitations.</strong> A fixed transform leaves reconstruction sensitive to residual alignment errors and accumulated odometry drift. CHS incorporates observed geometry absent from the floorplan but does not explicitly remove floorplan structures absent from the scene.</p>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="code">
+  <div class="container">
+    <h2 class="section-title">Code</h2>
+    <div class="code-note reveal">
+      <!-- Add the repository link here once it is public. -->
+      <p><strong>Coming soon.</strong> The official source-code repository will be linked here when released.</p>
+    </div>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="bibtex">
+  <div class="container">
+    <h2 class="section-title">BibTeX</h2>
+    <div class="bib-wrap reveal">
+      <button class="copy-btn" id="copy-bib" type="button">Copy</button>
+      <!-- Add volume, number, pages and doi once IEEE assigns them, and adjust the year if the issue is dated 2027. -->
+      <pre><code id="bib-code">@article{lee2026fpaim,
+  title   = {{FP-AIM}: Floorplan-Aware Alignment and Implicit Mapping
+             for Sparse-Ranging Micro-Quadrotors},
+  author  = {Lee, Jeongeon and Kim, Seongwon and Kim, Pyojin and Joo, Kyungdon},
+  journal = {IEEE Robotics and Automation Letters},
+  year    = {2026},
+  note    = {Accepted for publication}
+}</code></pre>
+    </div>
+  </div>
+</section>
+<footer><p>FP-AIM &middot; IEEE Robotics and Automation Letters &middot; UNIST / GIST</p><p>Paper and supplementary video links will be added when ready.</p><p><a href="https://vision3d-lab.github.io/" target="_blank" rel="noopener">3D Vision &amp; Robotics Lab</a></p></footer><dialog id="figure-lightbox" class="lightbox" aria-label="Expanded research figure"><button type="button" aria-label="Close expanded figure">Close</button><img alt=""></dialog>
+<script>
+(() => {
+  const lightbox=document.getElementById('figure-lightbox'), expanded=lightbox.querySelector('img');
+  document.querySelectorAll('.media-card img').forEach(img=>{
+    img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Expand figure: '+img.alt);
+    const open=()=>{expanded.src=img.currentSrc||img.src;expanded.alt=img.alt;lightbox.showModal();};
+    img.addEventListener('click',open);img.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open();}});
+  });
+  lightbox.querySelector('button').addEventListener('click',()=>lightbox.close());
+  lightbox.addEventListener('click',ev=>{if(ev.target===lightbox)lightbox.close()});
+  document.querySelectorAll('button[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+    const target=button.dataset.preset;
+    const method=[...document.querySelectorAll('#ex-methods button')].find(b=>b.textContent.trim()==='FP-AIM_F');
+    const compare=document.getElementById('ex-compare');
+    if(!method||!compare.options.length) return;
+    method.click();compare.value=target;compare.dispatchEvent(new Event('change',{bubbles:true}));
+  }));
+})();
+</script><script>
+(function(){
+  /* Reveal-on-scroll */
+  const revealTargets=[...document.querySelectorAll('.reveal,.stat-card,.info-card')];
+  if(!('IntersectionObserver' in window)){
+    revealTargets.forEach(el=>el.classList.add('show'));
+  }else{
+    const io=new IntersectionObserver((entries,obs)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          const siblings=revealTargets.indexOf(entry.target);
+          setTimeout(()=>entry.target.classList.add('show'), Math.min((siblings%5)*55,220));
+          obs.unobserve(entry.target);
+        }
+      });
+    },{threshold:.08});
+    revealTargets.forEach(el=>io.observe(el));
+  }
+
+  /* Stat cards */
+  const statCards=[...document.querySelectorAll('.stat-card[data-stat]')];
+  const statDetail=document.getElementById('stat-detail');
+  function toggleStat(card){
+    const selected=card.classList.contains('selected');
+    statCards.forEach(c=>c.classList.remove('selected'));
+    if(selected){statDetail.classList.remove('open');return;}
+    card.classList.add('selected');
+    const src=document.getElementById('stat-'+card.dataset.stat);
+    statDetail.innerHTML=src?src.innerHTML:'';
+    statDetail.classList.add('open');
+  }
+  statCards.forEach(card=>{
+    card.addEventListener('click',()=>toggleStat(card));
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleStat(card);}});
+  });
+
+  /* Interactive method flow */
+  const flowNodes=[...document.querySelectorAll('.flow-node[data-stage]')];
+  const flowDetail=document.getElementById('flow-detail');
+  function showStage(node){
+    flowNodes.forEach(n=>n.classList.toggle('active',n===node));
+    const src=document.getElementById('flow-stage-'+node.dataset.stage);
+    flowDetail.innerHTML=src?src.innerHTML:'';
+  }
+  flowNodes.forEach(node=>{
+    node.addEventListener('click',()=>showStage(node));
+    node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showStage(node);}});
+  });
+  if(flowNodes.length)showStage(flowNodes[0]);
+
+  /* Sticky subnav and active section */
+  const subnav=document.getElementById('subnav');
+  const navLinks=[...subnav.querySelectorAll('a')];
+  const sections=navLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function navVisibility(){subnav.classList.toggle('visible',window.scrollY>420)}
+  navVisibility();window.addEventListener('scroll',navVisibility,{passive:true});
+  if('IntersectionObserver' in window){
+    const sectionIO=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));
+        }
+      });
+    },{rootMargin:'-38% 0px -55% 0px'});
+    sections.forEach(s=>sectionIO.observe(s));
+  }
+
+  /* Table II: reconstruction metrics by scene and method (cm) */
+  const METHODS=['nvblox','iSDF','LGSDF','FP-AIM_M','FP-AIM_F'];
+  const chartColor=name=>getComputedStyle(document.documentElement).getPropertyValue('--chart-'+name).trim();
+  const COLORS=['nvblox','isdf','lgsdf','fpaim-m','fpaim-f'].map(chartColor);
+  const SCENES=['Rs_int','Merom_0_int','Ihlen_0_int','Average'];
+  const SHORT=['Rs','Merom','Ihlen','Avg.'];
+  const METRICS=[
+    {id:'sdf',label:'SDF error',rows:[[22.93,13.38,13.98,2.95,2.98],[19.23,8.53,8.31,2.75,3.47],[28.27,16.46,15.66,2.68,2.92],[23.48,12.79,12.65,2.79,3.12]]},
+    {id:'acc',label:'Mesh accuracy',rows:[[5.94,5.32,7.01,3.51,3.61],[6.90,5.90,6.03,4.06,5.24],[6.72,8.20,11.14,4.25,4.43],[6.52,6.47,8.06,3.94,4.43]]},
+    {id:'comp',label:'Mesh completion',rows:[[27.49,12.62,11.76,9.40,9.44],[38.42,12.76,12.30,10.53,10.87],[47.92,14.39,13.86,12.87,12.95],[37.94,13.26,12.64,10.93,11.09]]},
+    {id:'cd',label:'Chamfer distance',rows:[[16.72,8.97,9.39,6.46,6.53],[22.66,9.33,9.17,7.30,8.06],[27.32,11.30,12.50,8.56,8.69],[22.23,9.87,10.35,7.44,7.76]]}
+  ];
+  const canvas=document.getElementById('map-chart');
+  const tbody=document.querySelector('#map-table tbody');
+  const chipHost=document.getElementById('metric-chips');
+  let metric=METRICS[0];
+
+  function niceMax(v){const steps=[5,10,15,20,25,30,40,50,60,80,100];return steps.find(s=>s>=v*1.08)||Math.ceil(v/20)*20;}
+  function drawChart(){
+    if(!canvas)return;
+    const cssW=Math.max(280,canvas.parentElement.clientWidth-32),cssH=330;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';
+    canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+    const m={l:44,r:10,t:22,b:34},w=cssW-m.l-m.r,h=cssH-m.t-m.b;
+    const top=niceMax(Math.max(...metric.rows.flat())),step=top<=15?5:top<=30?5:10;
+    ctx.clearRect(0,0,cssW,cssH);
+    ctx.font='12px Inter,Segoe UI,Roboto,Arial,sans-serif';
+    for(let y=0;y<=top;y+=step){
+      const py=m.t+h-(y/top)*h;
+      ctx.strokeStyle=y===0?'#c9cdd3':'#e7e9ec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.l,py+.5);ctx.lineTo(m.l+w,py+.5);ctx.stroke();
+      ctx.fillStyle='#7a818a';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(y,m.l-8,py);
+    }
+    ctx.save();ctx.translate(12,m.t+h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#7a818a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('cm',0,0);ctx.restore();
+    const gw=w/SCENES.length,pad=gw*0.13,gap=2,bw=(gw-2*pad-gap*(METHODS.length-1))/METHODS.length;
+    SCENES.forEach((scene,g)=>{
+      const x0=m.l+g*gw+pad;
+      metric.rows[g].forEach((v,i)=>{
+        const x=x0+i*(bw+gap),bh=(v/top)*h,y=m.t+h-bh;
+        ctx.fillStyle=COLORS[i];
+        ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,[Math.min(3,bw/2),Math.min(3,bw/2),0,0]);else ctx.rect(x,y,bw,bh);
+        ctx.fill();
+        if(bw>=30){
+          ctx.fillStyle=i>=3?'#205E54':'#536779';ctx.textAlign='center';ctx.textBaseline='bottom';
+          ctx.font=(i>=3?'700 ':'')+'11px Inter,Segoe UI,Roboto,Arial,sans-serif';
+          ctx.fillText(v.toFixed(2),x+bw/2,y-3);
+        }
+      });
+      ctx.font=(scene==='Average'?'700 ':'')+'12px Inter,Segoe UI,Roboto,Arial,sans-serif';
+      ctx.fillStyle=scene==='Average'?'#24272b':'#6f7680';ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.fillText(gw<92?SHORT[g]:scene,m.l+g*gw+gw/2,m.t+h+10);
+    });
+  }
+  function fillTable(){
+    tbody.innerHTML=metric.rows.map((row,r)=>{
+      const sorted=[...row].sort((a,b)=>a-b);
+      const cells=row.map((v,i)=>{
+        const cls=[i>=3?'ours':'',v===sorted[0]?'best':v===sorted[1]?'second':''].filter(Boolean).join(' ');
+        return '<td'+(cls?' class="'+cls+'"':'')+'>'+v.toFixed(2)+'</td>';
+      }).join('');
+      return '<tr'+(r===SCENES.length-1?' class="avg"':'')+'><td>'+SCENES[r]+'</td>'+cells+'</tr>';
+    }).join('');
+  }
+  function setMetric(next){
+    metric=next;
+    [...chipHost.children].forEach((b,i)=>b.setAttribute('aria-checked',METRICS[i]===metric?'true':'false'));
+    document.getElementById('map-chart-title').textContent=metric.label+' by scene, cm (lower is better)';
+    fillTable();drawChart();
+  }
+  METRICS.forEach(mt=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='chip';b.setAttribute('role','radio');b.textContent=mt.label;
+    b.addEventListener('click',()=>setMetric(mt));
+    chipHost.appendChild(b);
+  });
+  setMetric(metric);
+
+  /* Drift diagnostics D2 / D3 (review response, Tables 2.5 and 2.7), averaged over three scenes */
+  const LEVELS=['Clean','Low','Medium','High'];
+  const DRIFT=[
+    {label:'SDF error',unit:'cm',d2:[2.83,3.43,4.64,6.99],d3:[3.13,4.25,5.69,7.78]},
+    {label:'Mesh accuracy',unit:'cm',d2:[3.90,5.61,7.73,10.90],d3:[4.51,6.73,9.05,12.18]},
+    {label:'Mesh completion',unit:'cm',d2:[10.92,11.28,11.49,11.78],d3:[11.16,11.34,11.63,11.68]},
+    {label:'Chamfer distance',unit:'cm',d2:[7.41,8.44,9.61,11.34],d3:[7.83,9.04,10.34,11.93]},
+    {label:'Trajectory XY RMSE',unit:'m',d2:[0.000,0.195,0.387,0.767],d3:[0.074,0.312,0.637,1.339]}
+  ];
+  const driftCanvas=document.getElementById('drift-chart');
+  const driftChips=document.getElementById('drift-chips');
+  let drift=DRIFT[0];
+  function niceAxis(max){
+    const step=[0.1,0.2,0.25,0.5,1,2,2.5,5,10,20].find(s=>Math.ceil(max*1.12/s)<=5)||50;
+    return {step,top:Math.ceil(max*1.12/step)*step};
+  }
+  function drawDrift(){
+    if(!driftCanvas)return;
+    const cssW=Math.max(280,driftCanvas.parentElement.clientWidth-32),cssH=320;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    driftCanvas.style.width=cssW+'px';driftCanvas.style.height=cssH+'px';
+    driftCanvas.width=Math.round(cssW*dpr);driftCanvas.height=Math.round(cssH*dpr);
+    const ctx=driftCanvas.getContext('2d');ctx.scale(dpr,dpr);
+    const FONT='Inter,Segoe UI,Roboto,Arial,sans-serif';
+    const m={l:50,r:24,t:24,b:36},w=cssW-m.l-m.r,h=cssH-m.t-m.b;
+    const {step,top}=niceAxis(Math.max(...drift.d2,...drift.d3));
+    const dec=drift.unit==='m'?3:2,tickDec=step<1?(step<0.25?1:2):0;
+    const X=i=>m.l+w*(0.1+0.8*i/(LEVELS.length-1)),Y=v=>m.t+h-(v/top)*h;
+    ctx.clearRect(0,0,cssW,cssH);
+    ctx.font='12px '+FONT;
+    for(let k=0;k<=Math.round(top/step);k++){
+      const v=k*step,py=Y(v);
+      ctx.strokeStyle=k===0?'#c9cdd3':'#e7e9ec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.l,py+.5);ctx.lineTo(m.l+w,py+.5);ctx.stroke();
+      ctx.fillStyle='#7a818a';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(v.toFixed(tickDec),m.l-8,py);
+    }
+    ctx.save();ctx.translate(13,m.t+h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#7a818a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(drift.unit,0,0);ctx.restore();
+    LEVELS.forEach((lv,i)=>{ctx.fillStyle='#6f7680';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(lv,X(i),m.t+h+10);});
+    const dc=name=>getComputedStyle(document.documentElement).getPropertyValue('--chart-'+name).trim();
+    const series=[{v:drift.d2,c:dc('d2-line'),dash:[7,4]},{v:drift.d3,c:dc('d3-line'),dash:[]}];
+    series.forEach(s=>{
+      ctx.strokeStyle=s.c;ctx.lineWidth=3;ctx.lineJoin='round';ctx.setLineDash(s.dash);ctx.beginPath();
+      s.v.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();ctx.setLineDash([]);
+    });
+    series.forEach((s,k)=>s.v.forEach((v,i)=>{
+      ctx.fillStyle='#fff';ctx.strokeStyle=s.c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(X(i),Y(v),4.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+      /* the larger value of the pair is labelled above its point, the smaller below */
+      const other=series[1-k].v[i],above=v>other||(v===other&&k===1);
+      ctx.fillStyle='#223548';ctx.font='700 11px '+FONT;ctx.textAlign='center';ctx.textBaseline=above?'bottom':'top';
+      ctx.fillText(v.toFixed(dec),X(i),Y(v)+(above?-8:8));
+    }));
+  }
+  function setDrift(next){
+    drift=next;
+    [...driftChips.children].forEach((b,i)=>b.setAttribute('aria-checked',DRIFT[i]===drift?'true':'false'));
+    document.getElementById('drift-chart-title').textContent=drift.label+' against injected drift level, '+drift.unit+' (lower is better)';
+    drawDrift();
+  }
+  if(driftCanvas){
+    DRIFT.forEach(d=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='chip';b.setAttribute('role','radio');b.textContent=d.label;
+      b.addEventListener('click',()=>setDrift(d));
+      driftChips.appendChild(b);
+    });
+    setDrift(drift);
+  }
+
+  let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawChart();drawDrift();},100)});
+
+  /* BibTeX copy */
+  const copyBtn=document.getElementById('copy-bib');
+  if(copyBtn){copyBtn.addEventListener('click',async()=>{
+    const text=document.getElementById('bib-code').innerText;
+    try{await navigator.clipboard.writeText(text);copyBtn.textContent='Copied';setTimeout(()=>copyBtn.textContent='Copy',1200);}catch(_){copyBtn.textContent='Select text';}
+  });}
+})();
+</script>
+<script type="module" src="assets/js/sdf-explorer.js"></script>
+<script>
+(() => {
+ const v=document.getElementById('hero-mapping-video');
+ if(!v) return;
+ // Respect the OS reduced-motion preference; otherwise native autoplay + seamless looping.
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=false;v.pause();return;}
+ v.muted=true;v.loop=true;v.play().catch(()=>{});
+})();
+</script>
+</body>
+</html>
