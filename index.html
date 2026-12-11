@@ -759,12 +759,24 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
 .venue{color:var(--blue-ink);font-weight:600}
 .btn:disabled{font:inherit;font-size:.88rem;font-weight:650;line-height:1;border:none;opacity:.64;cursor:default;transform:none}
 .btn:disabled:hover{background:#263746;transform:none}
+
+/* Teaser: the same simulated scene in the video, mesh comparison and benchmark. */
+.teaser-sim-views{padding:.45rem .55rem .55rem;display:grid;grid-template-columns:1fr;gap:.45rem}
+.teaser-sim-views>div{min-width:0}
+.teaser-sim-views span{display:block;text-align:center;font-size:.75rem;color:var(--muted);font-weight:550;margin:0 0 .1rem}
+.teaser-sim-views img{width:100%;height:auto;aspect-ratio:1.40;object-fit:contain}
+.teaser-sim-compare .compare-panel figcaption{min-height:0;flex:1}
+.realworld-demo{margin:0 auto 1.3rem}
+.realworld-demo video{aspect-ratio:16 / 9;object-fit:contain}
+@media(max-width:650px){
+ .teaser-sim-views{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+}
 </style>
 
 </head>
 <body>
 <nav class="subnav" id="subnav" aria-label="Section navigation"><div class="subnav-inner">
-<a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#explorer">Interactive</a><a href="#realworld">Real World</a><a href="#alignment">Alignment</a><a href="#mapping">Mapping</a><a href="#drift">Drift</a><a href="#code">Code</a><a href="#bibtex">Citation</a>
+<a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#explorer">Interactive</a><a href="#alignment">Alignment</a><a href="#mapping">Mapping</a><a href="#drift">Drift</a><a href="#realworld">Real World</a><a href="#code">Code</a><a href="#bibtex">Citation</a>
 </div></nav><header class="hero" id="top">
   <div class="container">
     <h1>FP-AIM: Floorplan-Aware Alignment and Implicit Mapping<br> for Sparse-Ranging Micro-Quadrotors</h1>
@@ -800,45 +812,54 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
 </header><section id="overview" class="overview container" aria-label="FP-AIM overview">
   <div class="overview-frame teaser-v2">
     <div class="overview-heading">
-      <h2>Mapping with sparse range sensing</h2>
-      <p class="teaser-lead">Simulation (20&times;) &middot; Real-world A1 (6&times;)</p>
+      <h2>Mapping with six range beams</h2>
+      <p class="teaser-lead">Simulation &middot; Preserving structure and recovering local geometry</p>
     </div>
     <div id="overview-animation" class="hero-demo">
-      <figure class="demo-video" aria-label="Simulation and real-world reconstruction demonstrations">
-        <video id="hero-mapping-video" src="assets/mapping_teaser_sim_real.mp4" playsinline muted autoplay loop controls preload="metadata" poster="assets/mapping_poster.webp" aria-label="Online mapping in simulation followed by real-world Sequence A1: FP-AIM compared with measurement-only baselines."></video>
+      <figure class="demo-video" aria-label="Simulation mapping demonstration from the supplementary video">
+        <video id="hero-mapping-video" src="assets/mapping_teaser_supp_sim.mp4" playsinline muted autoplay loop controls preload="metadata" poster="assets/mapping_poster_supp_sim.webp" aria-label="Simulation: FP-AIM preserves unobserved structure and reconstructs local geometry where measurements conflict with the floorplan."></video>
       </figure>
     </div>
     <div class="teaser-divider"></div>
-    <div class="teaser-label"><span>Real-world reconstruction</span><span>Sequence A1</span></div>
-    <div class="teaser-compare">
+    <div class="teaser-label"><span>Reconstruction comparison</span><span>Ihlen_0_int &middot; Simulation</span></div>
+    <div class="teaser-compare teaser-sim-compare">
       <figure class="compare-panel">
-        <div class="compare-header"><span>Reference</span><b>Actual indoor scene</b></div>
-        <img src="assets/hero_reference.webp" alt="RGB reference of the actual indoor room, with dashed wall and solid table regions." />
+        <div class="compare-header"><span>Reference</span><b>Ground truth</b></div>
+        <div class="teaser-sim-views">
+          <div><span>Full scene</span><img src="assets/ihlen_teaser_gt_full.webp" alt="Ground-truth mesh of Ihlen_0_int with the red close-up region." /></div>
+          <div><span>Close-up</span><img src="assets/ihlen_teaser_gt_close.webp" alt="Ground-truth close-up of furniture near the wall." /></div>
+        </div>
         <figcaption>Reference geometry</figcaption>
       </figure>
       <figure class="compare-panel compare-baseline">
-        <div class="compare-header"><span>Without floorplan in mapping</span><b>LGSDF</b></div>
-        <img src="assets/hero_baseline.webp" alt="Measurement-only LGSDF reconstruction showing an incomplete wall and distorted table region." />
-        <figcaption>Fragmented walls and less coherent table geometry</figcaption>
+        <div class="compare-header"><span>Measurements only</span><b>LGSDF</b></div>
+        <div class="teaser-sim-views">
+          <div><span>Full scene</span><img src="assets/ihlen_teaser_lgsdf_full.webp" alt="LGSDF mesh showing incomplete room boundaries." /></div>
+          <div><span>Close-up</span><img src="assets/ihlen_teaser_lgsdf_close.webp" alt="LGSDF close-up showing distorted local furniture geometry." /></div>
+        </div>
+        <figcaption>Incomplete structure and distorted local geometry</figcaption>
       </figure>
       <figure class="compare-panel compare-ours">
-        <div class="compare-header"><span>With floorplan-aware mapping</span><b>FP-AIM</b></div>
-        <img src="assets/hero_result.webp" alt="FP-AIM reconstruction of the same room, showing more coherent walls and an observed table region." />
-        <figcaption>Coherent walls and observed details</figcaption>
+        <div class="compare-header"><span>Floorplan + measurements</span><b>FP-AIM<sub>F</sub></b></div>
+        <div class="teaser-sim-views">
+          <div><span>Full scene</span><img src="assets/ihlen_teaser_fpaim_f_full.webp" alt="Full-pipeline FP-AIM mesh preserving the room boundaries." /></div>
+          <div><span>Close-up</span><img src="assets/ihlen_teaser_fpaim_f_close.webp" alt="Full-pipeline FP-AIM close-up with recovered local furniture geometry." /></div>
+        </div>
+        <figcaption>Preserved room structure and recovered local geometry</figcaption>
       </figure>
     </div>
-    <p class="overview-note">Qualitative comparison with onboard odometry. Dashed: wall; solid: table. Mesh colors represent surface normals.</p>
+    <p class="overview-note">Same close-up as in the video. Mesh colors represent surface normals.</p>
   </div>
   <div class="teaser-metric">
     <div class="metric-inset">
-      <span class="eyebrow">Simulation benchmark</span>
-      <div class="metric-large"><strong>75%</strong><span>lower average<br>distance-field error</span></div>
-      <p>Signed distance to surfaces (SDF).</p>
+      <span class="eyebrow">Ihlen_0_int benchmark</span>
+      <div class="metric-large"><strong>81%</strong><span>lower mean<br>distance-field error</span></div>
+      <p>Error in estimated signed distance to surfaces (SDF).</p>
     </div>
-    <div class="metric-bars" aria-label="Average SDF error in centimeters: LGSDF 12.65, FP-AIM full pipeline 3.12">
-      <div class="metric-bar-row"><span>LGSDF</span><div class="metric-track"><i style="--value:100%"></i></div><b>12.65 cm</b></div>
-      <div class="metric-bar-row metric-ours"><span>FP-AIM<sub>F</sub></span><div class="metric-track"><i style="--value:24.66%"></i></div><b>3.12 cm</b></div>
-      <p>FP-AIM: estimated alignment; LGSDF: ground-truth poses. Mean over three scenes and three seeds. <a href="#mapping">Details</a></p>
+    <div class="metric-bars" aria-label="Ihlen_0_int mean SDF error in centimeters: LGSDF 15.66, FP-AIM full pipeline 2.92">
+      <div class="metric-bar-row"><span>LGSDF</span><div class="metric-track"><i style="--value:100%"></i></div><b>15.66 cm</b></div>
+      <div class="metric-bar-row metric-ours"><span>FP-AIM<sub>F</sub></span><div class="metric-track"><i style="--value:18.65%"></i></div><b>2.92 cm</b></div>
+      <p>Mean over three seeds. FP-AIM<sub>F</sub>: estimated alignment; LGSDF: ground-truth poses. <a href="#mapping">All scenes</a></p>
     </div>
   </div>
 </section>
@@ -982,40 +1003,6 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
   </div>
 </section>
 <hr class="divider">
-<section class="section" id="realworld">
-  <div class="container">
-    <h2 class="section-title">Real-World Demonstrations</h2>
-    <p class="section-lead">Qualitative results: A1 uses Flow-deck-aided onboard EKF odometry; A2, A3 and B use ARKit odometry on a hand-carried rig. Both methods use the same estimated transform; FP-AIM maps after verification, whereas LGSDF uses all frames.</p>
-
-    <figure class="reveal" style="margin-top:0;max-width:900px;margin-left:auto;margin-right:auto">
-      <!-- assets/realworld_a1.png: Fig. 1 of the paper. -->
-      <div class="media-card a1-figure"><span class="a1-sequence-label" aria-hidden="true">A1</span><img src="assets/realworld_a1_web.png" alt="Sequence A1: RGB reference views and LGSDF and FP-AIM reconstructions of the full scene, table region and wall region." loading="lazy"></div>
-      <figcaption class="caption"><strong>Sequence A1 · Full pipeline with onboard odometry.</strong> FP-AIM preserves room-scale structure and captures the observed table region more coherently than LGSDF.</figcaption>
-    </figure>
-
-    <figure style="margin-top:1.8rem" class="reveal">
-      <!-- assets/realworld_arkit.png: Fig. 5 of the paper. -->
-      <div class="media-card"><img src="assets/realworld_arkit.png" alt="RGB views and LGSDF and FP-AIM reconstructions for sequences A2, A3 (clutter) and B (large room)." loading="lazy"></div>
-      <figcaption class="caption"><strong>A2, A3 and B.</strong> FP-AIM reconstructs the added clutter in A3; objects in the larger room B remain coarse.</figcaption>
-    </figure>
-
-    <details class="more">
-      <summary><span class="closed">Show repeated alignment trials</span><span class="opened">Hide trials</span></summary>
-      <div class="table-scroll compact-table narrow-table">
-        <table aria-label="Repeated real-world Stage 1 trials">
-              <thead><tr><th>Trial</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
-              <tbody>
-                <tr><td>Trajectory in free space (%)</td><td>98.3</td><td>99.1</td><td>99.6</td><td>100.0</td><td>100.0</td></tr>
-                <tr><td>Endpoints in map domain (%)</td><td>85.7</td><td>92.7</td><td>93.9</td><td>88.7</td><td>94.6</td></tr>
-                <tr><td>Pass</td><td>&ndash;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td>&ndash;</td><td class="yes">&#10003;</td></tr>
-              </tbody>
-            </table>
-      </div>
-      <p class="table-note narrow-table">Five trajectories in B. A trial passes when at least 90% of aligned trajectory samples lie in floorplan free space and at least 90% of horizontal-beam endpoints lie within the map domain; three of five pass. The test detects gross misalignment only.</p>
-    </details>
-  </div>
-</section>
-<hr class="divider">
 <section class="section" id="alignment">
   <div class="container">
     <h2 class="section-title">Global Alignment</h2>
@@ -1078,7 +1065,7 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
     <h2 class="section-title">Reconstruction From Six Range Beams</h2>
     <p class="section-lead">The baselines and FP-AIM<sub>M</sub> use ground-truth poses; FP-AIM<sub>F</sub> uses the estimated local-to-world transform. All methods receive the same range streams, while processed frames may differ with update rates.</p>
 
-    <p class="caption" style="margin:.7rem auto 1rem"><a href="#overview-animation">View the online reconstruction animation</a></p>
+    <p class="caption" style="margin:.7rem auto 1rem"><a href="#overview-animation">View the simulation mapping demonstration</a></p>
     <figure class="reveal" style="margin-top:1.8rem">
       <!-- assets/qualitative_sim.png: Fig. 4 of the paper. -->
       <div class="media-card"><img src="assets/qualitative_sim.png" alt="SDF slices, meshes and close-ups for nvblox, LGSDF, FP-AIM_M, FP-AIM_F and ground truth on Rs_int, Merom_0_int and Ihlen_0_int." loading="lazy"></div>
@@ -1206,6 +1193,43 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
       <p class="table-note">Success stays between 83.3% and 94.4% with no monotonic trend. Errors are averaged over successful runs.</p>
     </details>
     <p class="mini-note" style="max-width:840px;margin:1.25rem auto 0;text-align:center"><strong>Limitations.</strong> A fixed transform leaves reconstruction sensitive to residual alignment errors and accumulated odometry drift. CHS incorporates observed geometry absent from the floorplan but does not explicitly remove floorplan structures absent from the scene.</p>
+  </div>
+</section>
+<hr class="divider">
+<section class="section" id="realworld">
+  <div class="container">
+    <h2 class="section-title">Real-World Demonstrations</h2>
+    <p class="section-lead">Qualitative results: A1 uses Flow-deck-aided onboard EKF odometry; A2, A3 and B use ARKit odometry on a hand-carried rig. Both methods use the same estimated transform; FP-AIM maps after verification, whereas LGSDF uses all frames.</p>
+
+    <figure class="result-video realworld-demo" aria-label="Real-world Sequence A1 demonstration">
+      <video id="realworld-mapping-video" src="assets/mapping_teaser_a1.mp4" playsinline muted loop controls preload="none" poster="assets/mapping_poster_a1.webp" aria-label="Sequence A1: onboard alignment, online mapping and close-up comparison with LGSDF."></video>
+    </figure>
+    <figure class="reveal" style="margin-top:1.35rem;max-width:900px;margin-left:auto;margin-right:auto">
+      <!-- assets/realworld_a1.png: Fig. 1 of the paper. -->
+      <div class="media-card a1-figure"><span class="a1-sequence-label" aria-hidden="true">A1</span><img src="assets/realworld_a1_web.png" alt="Sequence A1: RGB reference views and LGSDF and FP-AIM reconstructions of the full scene, table region and wall region." loading="lazy"></div>
+      <figcaption class="caption"><strong>Sequence A1 · Full pipeline with onboard odometry.</strong> FP-AIM preserves room-scale structure and captures the observed table region more coherently than LGSDF.</figcaption>
+    </figure>
+
+    <figure style="margin-top:1.8rem" class="reveal">
+      <!-- assets/realworld_arkit.png: Fig. 5 of the paper. -->
+      <div class="media-card"><img src="assets/realworld_arkit.png" alt="RGB views and LGSDF and FP-AIM reconstructions for sequences A2, A3 (clutter) and B (large room)." loading="lazy"></div>
+      <figcaption class="caption"><strong>A2, A3 and B.</strong> FP-AIM reconstructs the added clutter in A3; objects in the larger room B remain coarse.</figcaption>
+    </figure>
+
+    <details class="more">
+      <summary><span class="closed">Show repeated alignment trials</span><span class="opened">Hide trials</span></summary>
+      <div class="table-scroll compact-table narrow-table">
+        <table aria-label="Repeated real-world Stage 1 trials">
+              <thead><tr><th>Trial</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+              <tbody>
+                <tr><td>Trajectory in free space (%)</td><td>98.3</td><td>99.1</td><td>99.6</td><td>100.0</td><td>100.0</td></tr>
+                <tr><td>Endpoints in map domain (%)</td><td>85.7</td><td>92.7</td><td>93.9</td><td>88.7</td><td>94.6</td></tr>
+                <tr><td>Pass</td><td>&ndash;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td>&ndash;</td><td class="yes">&#10003;</td></tr>
+              </tbody>
+            </table>
+      </div>
+      <p class="table-note narrow-table">Five trajectories in B. A trial passes when at least 90% of aligned trajectory samples lie in floorplan free space and at least 90% of horizontal-beam endpoints lie within the map domain; three of five pass. The test detects gross misalignment only.</p>
+    </details>
   </div>
 </section>
 <hr class="divider">
@@ -1482,10 +1506,26 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
 <script>
 (() => {
  const v=document.getElementById('hero-mapping-video');
- if(!v) return;
- // Respect the OS reduced-motion preference; otherwise native autoplay + seamless looping.
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.autoplay=false;v.pause();return;}
- v.muted=true;v.loop=true;v.play().catch(()=>{});
+ const r=document.getElementById('realworld-mapping-video');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(v){v.autoplay=false;v.pause();}
+   if(r)r.pause();
+   return;
+ }
+ if(v){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+ // Do not start the off-screen real-world video until its section is visible.
+ if(r && 'IntersectionObserver' in window){
+   let playingAutomatically=false;
+   const io=new IntersectionObserver(entries=>{
+     for(const e of entries){
+       if(e.isIntersecting){
+         if(!playingAutomatically){playingAutomatically=true;r.play().catch(()=>{});}
+         io.disconnect();
+       }
+     }
+   },{threshold:0.25});
+   io.observe(r);
+ }
 })();
 </script>
 </body>
