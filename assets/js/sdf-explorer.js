@@ -31,10 +31,9 @@ function whenNear(el, margin = '700px') {
 }
 
 /* ----------------------------------------------------------------- colormap */
-// Colors sampled from the signed-distance colorbar in the paper's qualitative comparison figure.
-const VIRIDIS = ['#414487', '#355d8e', '#2b778f', '#1f908c', '#22a884', '#41be71', '#7ad053', '#b9e028', '#fde725'];
-const NEGATIVE = ['#ffb2be', '#fa9bb3', '#f773a5', '#ec4d9f', '#d42991'];   // 0 -> -1 m (matches paper's hue/value direction)
-const UNKNOWN = [128, 128, 128];
+const VIRIDIS = ['#440154', '#472d7b', '#3b528b', '#2c728e', '#21918c', '#28ae80', '#5ec962', '#addc30', '#fde725'];
+const NEGATIVE = ['#fbdbe5', '#f5b3c8', '#e8799f', '#cf3f78', '#a3246b'];   // light just below 0 -> darkest at the most negative
+const UNKNOWN = [186, 190, 197];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
 function ramp(stops, t) {
@@ -192,18 +191,9 @@ async function loadMesh(url) {
   geometry.deleteAttribute('normal');
   geometry.computeVertexNormals();
   // Colour by world-space normal, the same convention as the figures in the paper.
-  const nrm = geometry.getAttribute('normal').array;
-  const col = new Float32Array(nrm.length), neutral = new Float32Array(nrm.length);
-  for (let i = 0; i < nrm.length; i += 3) {
-    for (let j = 0; j < 3; j++) col[i+j] = Math.pow(nrm[i+j] * 0.5 + 0.5, 2.2);
-    // Neutral achromatic directional shading retains depth without competing with SDF hues.
-    const illumination = Math.max(0, nrm[i]*0.42 + nrm[i+1]*0.55 + nrm[i+2]*0.72);
-    const gray = Math.pow(0.65 + 0.27 * illumination, 2.2);
-    neutral[i] = neutral[i+1] = neutral[i+2] = gray;
-  }
-  geometry.setAttribute('normalColor', new BufferAttribute(col, 3));
-  geometry.setAttribute('neutralColor', new BufferAttribute(neutral, 3));
-  geometry.setAttribute('color', geometry.getAttribute('neutralColor'));
+  const nrm = geometry.getAttribute('normal').array, col = new Float32Array(nrm.length);
+  for (let i = 0; i < nrm.length; i++) col[i] = Math.pow(nrm[i] * 0.5 + 0.5, 2.2);   // sRGB -> linear
+  geometry.setAttribute('color', new BufferAttribute(col, 3));
   return geometry;
 }
 
@@ -233,7 +223,7 @@ class View3D {
     this.clip = new Plane(new Vector3(0, 0, -1), 1e9);
     this.material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, clippingPlanes: [this.clip] });
     this.mesh = null;
-    this.cut = true; this.tint = true; this.axis = 2; this.pos = 0;
+    this.cut = true; this.axis = 2; this.pos = 0;
 
     // textured slice plane + outline
     this.quad = new BufferGeometry();
@@ -252,7 +242,8 @@ class View3D {
 
     this.visible = true;
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(e => { this.visible = e[0].isIntersecting; }).observe(container);
+      // several changes can arrive in one batch: the last entry is the current state
+      new IntersectionObserver(e => { this.visible = e[e.length - 1].isIntersecting; }).observe(container);
     }
     this.ready = true;
     new ResizeObserver(() => this.resize()).observe(container);
@@ -295,24 +286,7 @@ class View3D {
 
   setMesh(geometry) {
     if (this.mesh) { this.scene.remove(this.mesh); this.mesh = null; }
-    if (geometry) {
-      this.mesh = new Mesh(geometry, this.material);
-      this.applyMeshColor();
-      this.scene.add(this.mesh);
-    }
-  }
-
-  applyMeshColor() {
-    if (!this.mesh) return;
-    const geometry = this.mesh.geometry;
-    geometry.setAttribute('color', geometry.getAttribute(this.tint ? 'neutralColor' : 'normalColor'));
-  }
-
-  setTint(enabled) {
-    this.tint = enabled;
-    this.plane.visible = enabled;
-    this.applyMeshColor();
-    this.render();
+    if (geometry) { this.mesh = new Mesh(geometry, this.material); this.scene.add(this.mesh); }
   }
 
   setTexture(canvas) {
@@ -387,19 +361,7 @@ async function start() {
     view = new View3D($('ex-canvas'), manifest.up || 'z');
   } catch (err) {
     $('ex-canvas').classList.add('no-webgl');
-    $('ex-canvas').replaceChildren();
-    const staticImg = document.createElement('img');
-    staticImg.id = 'ex-static-img';
-    staticImg.alt = 'Static preview of selected reconstruction';
-    const staticNote = document.createElement('p');
-    staticNote.className = 'static-note';
-    staticNote.textContent = 'Static mesh preview (fixed cut at z = 1.40 m). Live 3D rotation and clipping require WebGL; SDF slices remain interactive.';
-    $('ex-canvas').append(staticImg, staticNote);
-    $('ex-rotate').disabled = true;
-    $('ex-reset').disabled = true;
-    $('ex-cut').disabled = true;
-    $('ex-tint').disabled = true;
-    const hint = root.querySelector('.ex-hint'); if (hint) hint.hidden = true;
+    $('ex-canvas').textContent = '3D view needs WebGL, which is not available in this browser. The slices still work.';
   }
 
   const state = { scene: null, method: null, compare: null, axis: 2, t: 0.38, bounds: null };
@@ -460,16 +422,11 @@ async function start() {
     flagPlaceholder();
     const mine = ++ticket;
     say('Loading…');
-    const fallback = $('ex-static-img');
-    if (!view && fallback) {
-      fallback.src = base + scene.id + '/' + method.id + '_static.webp';
-      fallback.alt = 'Static 3D reconstruction preview · ' + scene.label + ' · ' + (method.label || method.id);
-    }
-    const [vol, geometry] = await Promise.all([getVolume(method), view ? getMesh(method) : Promise.resolve(null)]);
+    const [vol, geometry] = await Promise.all([getVolume(method), getMesh(method)]);
     if (mine !== ticket) return;
     volA = vol;
     if (view) view.setMesh(geometry);
-    say(view && method.mesh && !geometry ? 'Mesh could not be loaded.' : '');
+    say(method.mesh && !geometry ? 'Mesh could not be loaded.' : '');
     schedule();
   }
 
@@ -529,7 +486,7 @@ async function start() {
   root.querySelectorAll('[data-axis]').forEach(b => b.addEventListener('click', () => setAxis(Number(b.dataset.axis))));
   compareSel.addEventListener('change', () => selectCompare(compareSel.value));
   $('ex-cut').addEventListener('change', e => { if (view) view.cut = e.target.checked; });
-  $('ex-tint').addEventListener('change', e => { if (view) view.setTint(e.target.checked); });
+  $('ex-tint').addEventListener('change', e => { if (view) view.planeMat.opacity = e.target.checked ? 0.5 : 0.08; });
   const rotate = $('ex-rotate');
   rotate.addEventListener('click', () => {
     if (!view) return;
