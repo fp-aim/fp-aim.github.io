@@ -786,11 +786,10 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
     <p class="venue">IEEE Robotics and Automation Letters (RA-L) &middot; 2026</p>
 
     <div class="buttons">
-      <!-- Paper link intentionally inactive until publication/arXiv. -->
-      <button type="button" class="btn" disabled aria-label="Paper link coming soon">
+      <a class="btn" href="https://doi.org/10.1109/LRA.2026.3764845" target="_blank" rel="noopener" aria-label="Paper on IEEE Xplore">
         <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0z"/></svg>
         Paper
-      </button>
+      </a>
       <!-- Supplementary link intentionally inactive until the revised video is available. -->
       <button type="button" class="btn" disabled aria-label="Video link coming soon">
         <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg>
@@ -1248,19 +1247,19 @@ footer{padding:2rem 1.2rem;color:#647382;font-size:.87rem;line-height:1.55}
     <h2 class="section-title">BibTeX</h2>
     <div class="bib-wrap reveal">
       <button class="copy-btn" id="copy-bib" type="button">Copy</button>
-      <!-- Add volume, number, pages and doi once IEEE assigns them, and adjust the year if the issue is dated 2027. -->
       <pre><code id="bib-code">@article{lee2026fpaim,
   title   = {{FP-AIM}: Floorplan-Aware Alignment and Implicit Mapping
              for Sparse-Ranging Micro-Quadrotors},
   author  = {Lee, Jeongeon and Kim, Seongwon and Kim, Pyojin and Joo, Kyungdon},
   journal = {IEEE Robotics and Automation Letters},
   year    = {2026},
-  note    = {Accepted for publication}
+  doi     = {10.1109/LRA.2026.3764845},
+  note    = {Early Access}
 }</code></pre>
     </div>
   </div>
 </section>
-<footer><p>FP-AIM &middot; IEEE Robotics and Automation Letters &middot; UNIST / GIST</p><p>Paper and supplementary video links will be added when ready.</p><p><a href="https://vision3d-lab.github.io/" target="_blank" rel="noopener">3D Vision &amp; Robotics Lab</a></p></footer><dialog id="figure-lightbox" class="lightbox" aria-label="Expanded research figure"><button type="button" aria-label="Close expanded figure">Close</button><img alt=""></dialog>
+<footer><p>FP-AIM &middot; IEEE Robotics and Automation Letters &middot; UNIST / GIST</p><p>The full supplementary video will be linked when available.</p><p><a href="https://vision3d-lab.github.io/" target="_blank" rel="noopener">3D Vision &amp; Robotics Lab</a></p></footer><dialog id="figure-lightbox" class="lightbox" aria-label="Expanded research figure"><button type="button" aria-label="Close expanded figure">Close</button><img alt=""></dialog>
 <script>
 (() => {
   const lightbox=document.getElementById('figure-lightbox'), expanded=lightbox.querySelector('img');
